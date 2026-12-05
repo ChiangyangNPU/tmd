@@ -9,23 +9,15 @@
   </head>
   <body>
     <!-- 单行顶栏（Mac/Windows 同构）：
-         Mac 走 hiddenInset（红绿灯浮在左侧），侧边栏开关紧随其后，功能按钮组靠右；
-         Windows/Linux 走 hidden（自绘窗口按钮独占右缘），两组功能按钮都排在文件名
-         左侧、与 Mac 左右镜像（见 05-platform.css）；
-         整行是拖拽区，文件名占满两组控件之间的剩余宽度（文字居中，过长省略）。
+         Mac 走 hiddenInset（红绿灯浮在左侧留白里）；Windows/Linux 走 hidden（自绘窗口按钮贴右缘）。
+         两侧控件簇：左侧只有 Windows 的窗口内菜单栏（Mac 上有系统菜单栏，不显示），
+         右侧统一为「视图切换 / 主题 / 侧边栏开关 / ⋯」（Windows 末尾再接窗口按钮）。
+         文件名居中占满两簇之间的剩余空间（文字按窗口中线对齐，过长省略）；
+         整行是拖拽区（02-toolbar.css 与壳层 tmd-api-shim.js 的 dragHit 同步维护）。
          图标按钮只有 data-icon（src/icons.ts 启动时填充），无障碍名称与提示分别走
          data-i18n-aria-label / data-i18n-title -->
     <header class="toolbar">
       <div class="toolbar-left">
-        <!-- 侧边栏开关：显示 / 隐藏；收起后再展开回到上次的标签页（标签条在侧边栏内） -->
-        <button
-          id="sidebar-toggle-btn"
-          class="icon-btn"
-          aria-pressed="false"
-          data-icon="sidebar"
-          data-i18n-title="toolbar.sidebarTitle"
-          data-i18n-aria-label="toolbar.sidebar"
-        ></button>
         <!-- 窗口内菜单栏（Windows / Linux 没有系统菜单栏；Mac 有系统菜单栏，整条不显示）：
              文件 / 编辑 / 视图 / 导出 / 格式，结构与条目对齐 macOS 原生菜单（src-tauri/src/menu.rs）。
              data-menu 指向下拉面板的 id；面板在工具栏之外的 <template data-partial="menubar"> 里
@@ -134,6 +126,16 @@
             <span class="ic-moon" data-icon="moon"></span>
             <span class="ic-sun" data-icon="sun"></span>
           </button>
+          <!-- 侧边栏开关：显示 / 隐藏；收起后再展开回到上次的标签页（标签条在侧边栏内）。
+             放在主题之后、⋯ 之前：左侧留给窗口内菜单栏（Mac 留白给红绿灯） -->
+          <button
+            id="sidebar-toggle-btn"
+            class="icon-btn"
+            aria-pressed="false"
+            data-icon="sidebar"
+            data-i18n-title="toolbar.sidebarTitle"
+            data-i18n-aria-label="toolbar.sidebar"
+          ></button>
           <button
             id="more-btn"
             class="icon-btn"
