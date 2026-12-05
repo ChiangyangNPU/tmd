@@ -217,6 +217,29 @@ function refreshMenuShortcuts() {
 }
 
 /**
+ * 文件名对到窗口正中。
+ *
+ * 两侧按钮簇宽度不等（Mac 左簇只有侧边栏开关、右簇是视图切换 / 主题 / ⋯；Windows 左簇
+ * 还含窗口内菜单栏、右簇多出窗口控制），flex 只能做到「两簇之间居中」，实测 Mac 偏左
+ * 39px、Windows 偏右 157px。这里量出两簇的实际边界，给标题补对称内边距，把文字对到
+ * 窗口中线；可用宽度仍是两簇之间的剩余空间，长名字照旧在中间截断。
+ *
+ * 窗口缩放由工具栏宽度变化触发；语言切换改变菜单栏标签宽度，两簇尺寸随之变化——
+ * 观察两簇的 ResizeObserver 覆盖这两种情况（补内边距不改变两簇尺寸，不会自激）。
+ */
+function centerWindowTitle() {
+  const title = document.getElementById('win-title')
+  const left = document.querySelector('.toolbar-left')
+  const end = document.querySelector('.toolbar-end')
+  if (!title || !left || !end) return
+  const spanLeft = left.getBoundingClientRect().right
+  const spanRight = end.getBoundingClientRect().left
+  const offset = window.innerWidth / 2 - (spanLeft + spanRight) / 2
+  title.style.paddingLeft = offset > 0 ? `${Math.round(offset * 2)}px` : ''
+  title.style.paddingRight = offset < 0 ? `${Math.round(-offset * 2)}px` : ''
+}
+
+/**
  * 分屏开关：在「左右分屏」与「所见即所得」之间切换。
  * 与源码模式是同一份视图状态（editor-core 的三态），故互斥——分屏中再按一次
  * 源码模式键会切到纯源码，而不是叠加。
@@ -689,6 +712,14 @@ async function boot() {
     winMaxBtn?.addEventListener('click', () => native?.winMaximizeToggle())
     document.getElementById('win-close')?.addEventListener('click', () => native?.winClose())
     native?.onWindowMaximize((isMax) => winMaxBtn?.classList.toggle('maximized', isMax))
+
+    // 文件名居中：两簇尺寸随窗口 / 语言变化，观察它们在变化时重算标题的补正内边距
+    const titleObserver = new ResizeObserver(() => centerWindowTitle())
+    for (const sel of ['.toolbar-left', '.toolbar-end']) {
+      const cluster = document.querySelector(sel)
+      if (cluster) titleObserver.observe(cluster)
+    }
+    centerWindowTitle()
 
     // 设置面板
     document.getElementById('menu-settings-btn')?.addEventListener('click', () => {

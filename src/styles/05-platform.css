@@ -92,21 +92,11 @@ html.mac .toolbar {
   color: var(--fg);
 }
 
-/* Windows：自绘窗口按钮独占右缘；两组功能按钮都排到文件名左侧，与 Mac 左右镜像
-   （侧边栏开关最靠左；右侧组内部顺序反转）。
-   order 只改视觉顺序——文件名不可聚焦，键盘顺序不受影响；中段空白为拖拽区 */
+/* Windows：窗口按钮贴右缘、不内缩；左簇留 12px。两侧内边距不对称不影响文件名居中——
+   main.ts 的 centerWindowTitle 按窗口宽度而非内边距计算标题的补正量 */
 html.win .toolbar {
   padding-left: 12px;
   padding-right: 0;
-}
-
-html.win .toolbar-left {
-  order: -2;
-}
-
-html.win .toolbar-right {
-  order: -1;
-  flex-direction: row-reverse;
 }
 
 /* Windows：⋯ 溢出菜单的兜底定位；实际弹出时由 main.ts 的 positionMoreMenu
