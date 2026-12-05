@@ -4,7 +4,7 @@
  * 由原 style.css 按分节注释拆分；保持原级联顺序（见 style.css 汇总说明）。
  */
 
-/* ⋯ 溢出菜单 */
+/* ⋯ 溢出菜单。位置是兜底值：弹出时由 main.ts 的 positionMoreMenu 对齐到 ⋯ 按钮下方 */
 .more-menu {
   position: fixed;
   top: 48px;
@@ -45,7 +45,11 @@
   display: none;
 }
 
+/* 快捷键提示（⋯ 菜单条目右侧，main.ts 按当前配置填充）：靠右对齐——菜单宽度
+   随最宽条目自适应，各条目的提示列自然对齐 */
 .menu-item .shortcut {
+  margin-left: auto;
+  padding-left: 24px;
   color: var(--muted);
   font-size: 11px;
 }

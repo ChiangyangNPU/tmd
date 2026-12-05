@@ -9,12 +9,21 @@
     .*
   </button>
   <span id="find-count" class="find-count">0/0</span>
-  <button id="find-prev" class="tool-btn" data-i18n="find.prev" data-i18n-title="find.prev">
-    ↑
-  </button>
-  <button id="find-next" class="tool-btn" data-i18n="find.next" data-i18n-title="find.next">
-    ↓
-  </button>
+  <!-- 上一个 / 下一个：箭头图标按钮，快捷键放进提示与无障碍名称 -->
+  <button
+    id="find-prev"
+    class="icon-btn"
+    data-icon="chevron-up"
+    data-i18n-title="find.prev"
+    data-i18n-aria-label="find.prev"
+  ></button>
+  <button
+    id="find-next"
+    class="icon-btn"
+    data-icon="chevron-down"
+    data-i18n-title="find.next"
+    data-i18n-aria-label="find.next"
+  ></button>
   <input
     id="replace-input"
     class="find-input"
@@ -22,8 +31,14 @@
     placeholder="替换为"
   />
   <button id="replace-one" class="tool-btn" data-i18n="find.replace">替换</button>
-  <button id="replace-all" class="tool-btn" data-i18n="find.replaceAll">全部</button>
-  <button id="find-close" class="tool-btn" data-i18n-title="find.close">✕</button>
+  <button id="replace-all" class="tool-btn" data-i18n="find.replaceAll">全部替换</button>
+  <button
+    id="find-close"
+    class="icon-btn"
+    data-icon="close"
+    data-i18n-title="find.close"
+    data-i18n-aria-label="find.close"
+  ></button>
 </div>
 
 <div id="link-bar" class="find-bar" hidden>

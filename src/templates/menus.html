@@ -1,47 +1,78 @@
 <div id="more-menu" class="more-menu" hidden>
+  <!-- 条目文案包在 span 里承载 data-i18n：applyDomTexts 直接改 button 的 textContent，
+       会把右侧快捷键提示一并清掉。data-shortcut-action 指向快捷键配置里的动作名、
+       data-shortcut 为固定组合键，main.ts 按当前配置填充 .shortcut（改键后自动刷新） -->
   <!-- 文件与编辑 -->
   <button
     id="menu-open-btn"
     class="menu-item"
-    data-i18n="toolbar.open"
+    data-shortcut-action="open"
     data-i18n-title="toolbar.openTitle"
   >
-    打开
+    <span data-i18n="toolbar.open">打开</span>
   </button>
-  <button id="menu-find-btn" class="menu-item" data-i18n="toolbar.find">查找</button>
-  <button id="menu-insert-toc-btn" class="menu-item" data-i18n="menu.insertToc">插入目录</button>
+  <button
+    id="menu-save-btn"
+    class="menu-item"
+    data-shortcut-action="save"
+    data-i18n-title="toolbar.saveTitle"
+  >
+    <span data-i18n="menu.save">保存</span>
+  </button>
+  <button id="menu-find-btn" class="menu-item" data-shortcut-action="find">
+    <span data-i18n="toolbar.find">查找</span>
+  </button>
+  <button id="menu-insert-toc-btn" class="menu-item">
+    <span data-i18n="menu.insertToc">插入目录</span>
+  </button>
   <div class="menu-sep"></div>
   <!-- 视图与面板：分屏为编辑区模式；AI 问答 / 反向链接 / 局部图谱为侧边栏面板，
        关系图谱为独立弹层。AI 问答仅桌面 + AI 启用，浏览器下由 main.ts 隐藏 -->
   <button
     id="menu-split-view-btn"
     class="menu-item"
-    data-i18n="toolbar.splitView"
+    data-shortcut-action="split-view"
     data-i18n-title="toolbar.splitViewTitle"
   >
-    分屏
+    <span data-i18n="toolbar.splitView">分屏</span>
   </button>
-  <button id="menu-ai-chat-btn" class="menu-item" data-i18n="menu.aiChat">AI 问答</button>
-  <button id="menu-backlinks-btn" class="menu-item" data-i18n="menu.backlinks">反向链接</button>
-  <button id="menu-localgraph-btn" class="menu-item" data-i18n="menu.localGraph">局部图谱</button>
-  <button id="menu-graph-btn" class="menu-item" data-i18n="menu.graph">关系图谱</button>
+  <button id="menu-ai-chat-btn" class="menu-item">
+    <span data-i18n="menu.aiChat">AI 问答</span>
+  </button>
+  <button id="menu-backlinks-btn" class="menu-item" data-shortcut-action="backlinks">
+    <span data-i18n="menu.backlinks">反向链接</span>
+  </button>
+  <button id="menu-localgraph-btn" class="menu-item" data-shortcut-action="local-graph">
+    <span data-i18n="menu.localGraph">局部图谱</span>
+  </button>
+  <button id="menu-graph-btn" class="menu-item" data-shortcut-action="graph">
+    <span data-i18n="menu.graph">关系图谱</span>
+  </button>
   <div class="menu-sep"></div>
   <!-- 导出 -->
-  <button id="menu-export-pdf-btn" class="menu-item" data-i18n="menu.exportPdf">
-    打印 / 导出 PDF
+  <button id="menu-export-pdf-btn" class="menu-item" data-shortcut-action="export-pdf">
+    <span data-i18n="menu.exportPdf">打印 / 导出 PDF</span>
   </button>
-  <button id="menu-export-html-btn" class="menu-item" data-i18n="menu.exportHtml">导出 HTML</button>
+  <button id="menu-export-html-btn" class="menu-item" data-shortcut-action="export-html">
+    <span data-i18n="menu.exportHtml">导出 HTML</span>
+  </button>
   <!-- Word / 长图需离屏渲染（仅桌面环境可用），浏览器下由 main.ts 隐藏 -->
-  <button id="menu-export-word-btn" class="menu-item" data-i18n="menu.exportWord">导出 Word</button>
-  <button id="menu-export-longimage-btn" class="menu-item" data-i18n="menu.exportLongimage">
-    导出长图
+  <button id="menu-export-word-btn" class="menu-item">
+    <span data-i18n="menu.exportWord">导出 Word</span>
   </button>
-  <button id="menu-export-epub-btn" class="menu-item" data-i18n="menu.exportEpub">导出 ePub</button>
-  <button id="menu-export-latex-btn" class="menu-item" data-i18n="menu.exportLatex">
-    导出 LaTeX
+  <button id="menu-export-longimage-btn" class="menu-item">
+    <span data-i18n="menu.exportLongimage">导出长图</span>
+  </button>
+  <button id="menu-export-epub-btn" class="menu-item">
+    <span data-i18n="menu.exportEpub">导出 ePub</span>
+  </button>
+  <button id="menu-export-latex-btn" class="menu-item">
+    <span data-i18n="menu.exportLatex">导出 LaTeX</span>
   </button>
   <div class="menu-sep"></div>
-  <button id="menu-settings-btn" class="menu-item" data-i18n="toolbar.settings">设置</button>
+  <button id="menu-settings-btn" class="menu-item" data-shortcut="CmdOrCtrl+,">
+    <span data-i18n="toolbar.settings">设置</span>
+  </button>
 </div>
 
 <div id="context-menu" class="more-menu context-menu" hidden>

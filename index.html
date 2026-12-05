@@ -9,52 +9,79 @@
   </head>
   <body>
     <!-- 单行顶栏（Mac/Windows 同构）：
-         Mac 走 hiddenInset（红绿灯浮在左侧），功能按钮组靠右；
-         Windows/Linux 走 hidden（自绘窗口按钮独占右缘），功能按钮组靠左且顺序反转；
-         整行是拖拽区，文件名占满两组控件之间的剩余宽度（文字居中，过长省略） -->
+         Mac 走 hiddenInset（红绿灯浮在左侧），侧边栏开关紧随其后，功能按钮组靠右；
+         Windows/Linux 走 hidden（自绘窗口按钮独占右缘），两组功能按钮都排在文件名
+         左侧、与 Mac 左右镜像（见 05-platform.css）；
+         整行是拖拽区，文件名占满两组控件之间的剩余宽度（文字居中，过长省略）。
+         图标按钮只有 data-icon（src/icons.ts 启动时填充），无障碍名称与提示分别走
+         data-i18n-aria-label / data-i18n-title -->
     <header class="toolbar">
-      <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
       <div class="toolbar-left">
-        <span id="word-count" class="word-count">0 字</span>
         <button
           id="sidebar-outline-btn"
-          class="tool-btn"
+          class="icon-btn"
           aria-pressed="false"
-          data-i18n="toolbar.outline"
+          data-icon="outline"
           data-i18n-title="toolbar.outlineTitle"
-        >
-          大纲
-        </button>
+          data-i18n-aria-label="toolbar.outline"
+        ></button>
         <button
           id="sidebar-files-btn"
-          class="tool-btn"
+          class="icon-btn"
           aria-pressed="false"
-          data-i18n="toolbar.files"
+          data-icon="folder"
           data-i18n-title="toolbar.filesTitle"
+          data-i18n-aria-label="toolbar.files"
+        ></button>
+      </div>
+      <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
+      <div class="toolbar-right">
+        <span id="word-count" class="word-count">0 字</span>
+        <!-- 视图切换：编辑 / 分屏 / 源码 三态互斥的分段控件，
+             按下态由 editor-core 按 viewMode 同步到 aria-pressed -->
+        <div class="view-switch" role="group" data-i18n-aria-label="toolbar.viewGroup">
+          <button
+            id="view-wysiwyg-btn"
+            class="view-btn"
+            aria-pressed="true"
+            data-icon="pencil"
+            data-i18n-title="toolbar.wysiwygTitle"
+            data-i18n-aria-label="toolbar.sourceModeOn"
+          ></button>
+          <button
+            id="view-split-btn"
+            class="view-btn"
+            aria-pressed="false"
+            data-icon="columns"
+            data-i18n-title="toolbar.splitViewTitle"
+            data-i18n-aria-label="toolbar.splitView"
+          ></button>
+          <button
+            id="source-mode-btn"
+            class="view-btn"
+            aria-pressed="false"
+            data-icon="code"
+            data-i18n-title="toolbar.sourceModeTitle"
+            data-i18n-aria-label="toolbar.sourceMode"
+          ></button>
+        </div>
+        <!-- 主题：浅色显示月亮、深色显示太阳（html.dark 用 CSS 切换，见 05-platform.css） -->
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          data-i18n-title="toolbar.themeTitle"
+          data-i18n-aria-label="toolbar.themeTitle"
         >
-          文件栏
+          <span class="ic-moon" data-icon="moon"></span>
+          <span class="ic-sun" data-icon="sun"></span>
         </button>
         <button
-          id="source-mode-btn"
-          class="tool-btn"
-          aria-pressed="false"
-          data-i18n="toolbar.sourceMode"
-          data-i18n-title="toolbar.sourceModeTitle"
-        >
-          源码
-        </button>
-        <button
-          id="export-btn"
-          class="tool-btn"
-          data-i18n="toolbar.save"
-          data-i18n-title="toolbar.saveTitle"
-        >
-          保存
-        </button>
-        <button id="more-btn" class="tool-btn" data-i18n-title="toolbar.more">⋯</button>
-        <button id="theme-toggle" class="theme-toggle" data-i18n-title="toolbar.themeTitle">
-          🌙
-        </button>
+          id="more-btn"
+          class="icon-btn"
+          data-icon="more"
+          data-i18n-title="toolbar.more"
+          data-i18n-aria-label="toolbar.more"
+        ></button>
       </div>
       <!-- Windows/Linux 自绘窗口控制：极简透明按钮（hover 高亮，关闭 hover 红） -->
       <div class="win-controls" aria-label="窗口控制">
@@ -156,11 +183,10 @@
               id="localgraph-close-btn"
               type="button"
               class="panel-close"
-              data-i18n="common.close"
+              data-icon="close"
               data-i18n-title="common.close"
-            >
-              ×
-            </button>
+              data-i18n-aria-label="common.close"
+            ></button>
           </div>
           <div class="localgraph-depth-row">
             <span data-i18n="localGraph.depth">层数</span>

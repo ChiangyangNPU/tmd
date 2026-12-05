@@ -10,6 +10,8 @@
     "sourceMode": "Source",
     "sourceModeOn": "Edit",
     "sourceModeTitle": "Toggle source / WYSIWYG mode (Cmd/Ctrl+E)",
+    "viewGroup": "View",
+    "wysiwygTitle": "WYSIWYG editing (Cmd/Ctrl+E)",
     "splitView": "Split",
     "splitViewTitle": "Split view: source and WYSIWYG side by side; click a pane to edit it (Cmd/Ctrl+Shift+E)",
     "find": "Find",
@@ -31,7 +33,7 @@
     "prev": "Previous (Shift+Enter)",
     "next": "Next (Enter)",
     "replace": "Replace",
-    "replaceAll": "All",
+    "replaceAll": "Replace all",
     "close": "Close (Esc)",
     "regexTitle": "Regular expression (case-insensitive; $1 / $& work in the replacement)",
     "regexInvalid": "Invalid regex"

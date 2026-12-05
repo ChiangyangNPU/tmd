@@ -838,7 +838,7 @@ export function setViewMode(mode: ViewMode) {
   viewMode = mode
   activePane = mode === 'source' ? 'cm' : 'pm'
   reapplyViewMode()
-  updateSourceModeButton()
+  updateViewSwitch()
   notifyViewModeChange()
 }
 
@@ -966,12 +966,19 @@ function applyEditableState() {
   pmView?.setProps({ editable: () => pmEditable })
 }
 
-/** 同步工具栏「源码模式」按钮文案与开启态（aria-pressed 仅纯源码模式置真，分屏不算） */
-function updateSourceModeButton() {
-  const btn = document.getElementById('source-mode-btn')
-  if (btn) {
-    btn.textContent = viewMode === 'source' ? t('toolbar.sourceModeOn') : t('toolbar.sourceMode')
-    btn.setAttribute('aria-pressed', String(viewMode === 'source'))
+/**
+ * 同步工具栏视图切换（编辑 / 分屏 / 源码分段控件）的按下态：
+ * 三段与 viewMode 一一对应，aria-pressed 由样式表映射为高亮（分屏时按下的仍是「分屏」段，
+ * 与可编辑侧无关）
+ */
+function updateViewSwitch() {
+  const segmentIds: Record<ViewMode, string> = {
+    wysiwyg: 'view-wysiwyg-btn',
+    split: 'view-split-btn',
+    source: 'source-mode-btn',
+  }
+  for (const [mode, id] of Object.entries(segmentIds)) {
+    document.getElementById(id)?.setAttribute('aria-pressed', String(mode === viewMode))
   }
 }
 

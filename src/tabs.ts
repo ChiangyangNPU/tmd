@@ -13,6 +13,7 @@ import { t } from './i18n'
 import { dirOf } from './fs-path'
 import { normalizeEmptyTableCells } from './table-markdown'
 import { loadDoc, clearDoc } from './store'
+import { iconSvg } from './icons'
 
 /** 打开的文档标签页：一个标签对应一份在编辑的文档 */
 export interface DocTab {
@@ -219,8 +220,9 @@ export function renderTabs() {
     label.textContent = `${tab.dirty ? '• ' : ''}${tab.name}`
     const close = document.createElement('button')
     close.className = 'tab-close'
-    close.textContent = '✕'
+    close.innerHTML = iconSvg('close')
     close.title = t('menu.closeTab')
+    close.setAttribute('aria-label', t('menu.closeTab'))
     close.addEventListener('click', (e) => {
       e.stopPropagation()
       void closeTab(tab.id)

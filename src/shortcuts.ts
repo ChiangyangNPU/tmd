@@ -193,6 +193,21 @@ export function loadShortcuts(): Record<string, string> {
 }
 
 /**
+ * 快捷键配置变化订阅者（⋯ 菜单的快捷键提示据此刷新；生命周期与窗口一致，
+ * 不提供取消订阅）。
+ */
+const changeListeners = new Set<() => void>()
+
+/** 订阅快捷键配置变化（保存改键 / 恢复默认后触发） */
+export function onShortcutsChanged(cb: () => void): void {
+  changeListeners.add(cb)
+}
+
+function notifyShortcutsChanged() {
+  for (const cb of changeListeners) cb()
+}
+
+/**
  * 保存用户自定义的快捷键配置
  * @param overrides action → accelerator 的覆盖映射
  */
@@ -200,11 +215,13 @@ export function saveShortcuts(overrides: Record<string, string>): void {
   const current = loadShortcuts()
   const merged = { ...current, ...overrides }
   localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(merged))
+  notifyShortcutsChanged()
 }
 
 /** 重置所有快捷键为默认值 */
 export function resetShortcuts(): void {
   localStorage.removeItem(SHORTCUTS_KEY)
+  notifyShortcutsChanged()
 }
 
 /**

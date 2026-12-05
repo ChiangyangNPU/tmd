@@ -12,6 +12,7 @@ import {
   isModifierOnly,
   isSameAccelerator,
   findConflict,
+  onShortcutsChanged,
 } from '../shortcuts'
 
 /**
@@ -120,6 +121,14 @@ describe('快捷键配置读写', () => {
     saveShortcuts({ 'fmt-bold': 'CmdOrCtrl+Alt+B' })
     resetShortcuts()
     expect(loadShortcuts()['fmt-bold']).toBe('CmdOrCtrl+B')
+  })
+
+  it('保存改键 / 恢复默认后通知订阅者（⋯ 菜单的快捷键提示据此刷新）', () => {
+    const seen: string[] = []
+    onShortcutsChanged(() => seen.push(loadShortcuts()['fmt-bold']))
+    saveShortcuts({ 'fmt-bold': 'CmdOrCtrl+Alt+B' })
+    resetShortcuts()
+    expect(seen).toEqual(['CmdOrCtrl+Alt+B', 'CmdOrCtrl+B'])
   })
 
   it('存储内容损坏时静默降级为默认值', () => {

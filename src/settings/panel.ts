@@ -129,8 +129,9 @@ function wireSettingsDrag() {
 
   header.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return
-    // 关闭按钮照常点击，不触发拖拽
-    if (e.target instanceof HTMLElement && e.target.closest('#settings-close')) return
+    // 关闭按钮照常点击，不触发拖拽。判断用 Element：按钮内是 SVG 图标，
+    // 按在图标上时 target 是 SVGElement，不是 HTMLElement
+    if (e.target instanceof Element && e.target.closest('#settings-close')) return
     const rect = modal.getBoundingClientRect()
     modal.style.position = 'fixed'
     modal.style.margin = '0'

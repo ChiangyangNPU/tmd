@@ -81,7 +81,7 @@ Grab an installer from [GitHub Releases](https://github.com/ChiangyangNPU/tmd/re
 * **Local crash capture & logs (zero telemetry)**: JS errors from main/renderer and renderer crashes go to local JSONL logs under `~/.tmd/logs` (auto-rotated: 7 days / 10 files), and the previous crash is logged on the next launch; the shell does not produce minidumps and only keeps crash-clue scanning; a settings-panel button opens the log folder (relocatable via `TMD_HOME_DIR`)
 * **Local version history**: the on-disk content is archived to `~/.tmd/history` before every save (identical content is not duplicated; auto-pruned at 50 versions per file plus a 200 MB global cap); "File → Version History…" lists, previews and restores a version into the editor — restoring only changes the editor and marks it dirty, so overwriting the file stays your explicit decision
 * **External change detection & reload**: files opened in the editor are watched on disk (content fingerprinting, own writes filtered out) — clean tabs reload silently; dirty tabs are never overwritten silently and get a prompt bar to choose "Reload" (take disk content, clear dirty) or "Keep mine" (prompts again on further changes); externally deleted files show a notice and keep the editor content
-* **Split view**: source and WYSIWYG side by side (the ⋯ menu → "Split" / `Ctrl/Cmd+Shift+E`) — one pane is editable, the other follows along read-only; click a pane to make it the editable one (two-way live sync is intentionally not offered: Markdown round-tripping would rewrite your hand-written source). Scrolling is approximately synced, the divider is draggable and its width is remembered
+* **Split view**: source and WYSIWYG side by side (toolbar view switch → "Split" / the ⋯ menu → "Split" / `Ctrl/Cmd+Shift+E`) — one pane is editable, the other follows along read-only; click a pane to make it the editable one (two-way live sync is intentionally not offered: Markdown round-tripping would rewrite your hand-written source). Scrolling is approximately synced, the divider is draggable and its width is remembered
 * **Shell smoke test**: asserts the editor mounts, shell capabilities are injected, the file channel works and common formatting shortcuts fire against the real release `.app` — 9 assertions (`npm run smoke:mac`)
 * **Tauri desktop shell** (`src-tauri/`, the primary shell since 0.2.x):
   * \~6MB installer (Windows NSIS) / macOS dmg, faster startup and lower idle memory
@@ -143,6 +143,7 @@ Rust (Tauri 2) + TypeScript + Vite + Milkdown (ProseMirror) + Mermaid + CodeMirr
 │  ├─ shortcuts.ts               Shortcut configuration (definitions / read-write / validation / display formatting, single source)
 │  ├─ i18n.ts                    i18n runtime (locale loading / t() / batch DOM replacement)
 │  ├─ theme.ts                   Light/dark switching (in-place diagram re-render, no editor rebuild)
+│  ├─ icons.ts                   UI icon registry (single source of inline SVG; data-icon placeholders in templates)
 │  ├─ theme-presets.ts           Theme presets, file-based themes & custom CSS injection
 │  ├─ theme-preset-css.ts        Single source of preset CSS (built-in presets + Liquid Glass Pro filter, shared by runtime & first-paint injection)
 │  ├─ mermaid.ts                 Mermaid real-time rendering plugin (core feature)

@@ -271,17 +271,30 @@
   color: var(--accent);
 }
 
+/* 标签关闭按钮：图标（src/icons.ts），悬停转错误色 */
 .tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
   border: none;
+  border-radius: 4px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 11px;
-  padding: 0;
+}
+
+.tab-close svg {
+  display: block;
+  width: 10px;
+  height: 10px;
 }
 
 .tab-close:hover {
   color: var(--error-fg);
+  background: var(--bg-hover);
 }
 
 /* 标签后的「+」新建入口 */

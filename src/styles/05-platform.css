@@ -92,21 +92,25 @@ html.mac .toolbar {
   color: var(--fg);
 }
 
-/* Windows：功能按钮组靠左且视觉顺序反转（主题 ⋯ 保存 打开 源码 大纲 字数），
-   自绘窗口按钮独占右缘，与 Mac 左右镜像。
-   order:-1 把按钮组排到 DOM 在前的文件名左侧——文件名不可聚焦，键盘顺序不受影响；
-   中段空白为拖拽区 */
+/* Windows：自绘窗口按钮独占右缘；两组功能按钮都排到文件名左侧，与 Mac 左右镜像
+   （侧边栏开关最靠左，字数紧贴文件名；右侧组内部顺序反转）。
+   order 只改视觉顺序——文件名不可聚焦，键盘顺序不受影响；中段空白为拖拽区 */
 html.win .toolbar {
   padding-left: 12px;
   padding-right: 0;
 }
 
 html.win .toolbar-left {
+  order: -2;
+}
+
+html.win .toolbar-right {
   order: -1;
   flex-direction: row-reverse;
 }
 
-/* Windows：⋯ 溢出菜单贴左缘弹出（与功能按钮组对齐） */
+/* Windows：⋯ 溢出菜单的兜底定位；实际弹出时由 main.ts 的 positionMoreMenu
+   对齐到 ⋯ 按钮下方 */
 html.win .more-menu {
   right: auto;
   left: 12px;
@@ -142,8 +146,15 @@ html.win .more-menu {
 .word-count {
   font-size: 12px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
+/* 字数两侧留白：与文件名、视图切换之间都比组内 2px 间距宽一档 */
+.toolbar-right .word-count {
+  margin: 0 6px;
+}
+
+/* 带边框的文字按钮：查找 / 链接栏的动作与侧边栏的「＋文件夹」 */
 .tool-btn {
   border: 1px solid var(--border);
   background: transparent;
@@ -158,28 +169,96 @@ html.win .more-menu {
   background: var(--code-bg);
 }
 
-/* 开关型按钮（大纲 / 文件栏 / 源码）的已开启态：aria-pressed 由 main.ts 的
-   toggleSidebar 与 editor-core 的 updateSourceModeButton 同步——此前按钮开与
-   关外观完全相同，只能靠看侧边栏判断 */
-.tool-btn[aria-pressed='true'] {
+/* 图标按钮：无边框，悬停才铺底色——顶栏原先每个按钮都带边框，权重相同显得碎；
+   图标经 src/icons.ts 注入，跟随 currentColor */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
   background: var(--bg-hover);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--fg);
+}
+
+.icon-btn svg,
+.view-switch .view-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* 纯图标按钮没有文字可依托，键盘焦点需自带可见描边 */
+.icon-btn:focus-visible,
+.view-switch .view-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* 开关型图标按钮（侧边栏的大纲 / 文件栏）的已开启态：aria-pressed 由 main.ts 的
+   toggleSidebar 同步——此前按钮开与关外观完全相同，只能靠看侧边栏判断 */
+.icon-btn[aria-pressed='true'] {
+  background: var(--bg-hover);
   color: var(--accent);
 }
 
-.theme-toggle {
-  border: 1px solid var(--border);
-  background: transparent;
-  border-radius: 6px;
-  width: 30px;
-  height: 30px;
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
+/* 视图切换（编辑 / 分屏 / 源码）：三态互斥的分段控件，当前模式所在段高亮。
+   按下态由 editor-core 按 viewMode 写入 aria-pressed */
+.view-switch {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  margin-left: 6px;
+  border-radius: 8px;
+  background: var(--bg-hover);
 }
 
-.theme-toggle:hover {
-  background: var(--code-bg);
+.view-switch .view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.view-switch .view-btn:hover {
+  color: var(--fg);
+}
+
+.view-switch .view-btn[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+/* 主题按钮：浅色显示月亮、深色显示太阳。html.dark 是深浅的唯一状态源
+   （boot.js 首帧前挂好），图标随之切换，无需 JS 改 DOM */
+#theme-toggle .ic-moon,
+#theme-toggle .ic-sun {
+  display: none;
+}
+
+html:not(.dark) #theme-toggle .ic-moon {
+  display: block;
+}
+
+html.dark #theme-toggle .ic-sun {
+  display: block;
 }
 
 /* 字号缩放 HUD：底部居中胶囊，连续滚动原地刷新数值 */

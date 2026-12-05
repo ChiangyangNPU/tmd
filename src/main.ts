@@ -122,9 +122,16 @@ import {
   setSidebarWidth,
   folderList,
 } from './store'
-import { loadShortcuts, eventToAccelerator, isSameAccelerator } from './shortcuts'
+import {
+  loadShortcuts,
+  eventToAccelerator,
+  isSameAccelerator,
+  formatAccelerator,
+  onShortcutsChanged,
+} from './shortcuts'
 import { installErrorReport } from './error-report'
 import { installStaticPartials } from './templates'
+import { mountIcons } from './icons'
 
 // ---------------------------------------------------------------------------
 // 应用常量
@@ -162,6 +169,45 @@ function runExport(run: (m: typeof import('./export')) => unknown) {
 function closeMoreMenu() {
   const menu = document.getElementById('more-menu')
   if (menu) menu.hidden = true
+}
+
+/**
+ * ⋯ 溢出菜单弹出时对齐到触发按钮下方：Mac 上 ⋯ 按钮靠右，菜单右缘与按钮右缘对齐；
+ * Windows 上 ⋯ 按钮靠左，菜单左缘与按钮左缘对齐（原先固定贴窗口边缘，
+ * Mac 上 ⋯ 按钮并不在最右，菜单会向右偏出一段）。
+ * 两侧偏移互斥写入并清掉另一侧：left / right 同时有值会把菜单横向撑满
+ */
+function positionMoreMenu(menu: HTMLElement, btn: HTMLElement) {
+  const btnRect = btn.getBoundingClientRect()
+  menu.style.top = `${Math.round(btnRect.bottom + 4)}px`
+  if (document.documentElement.classList.contains('win')) {
+    menu.style.right = ''
+    menu.style.left = `${Math.round(btnRect.left)}px`
+  } else {
+    menu.style.left = ''
+    menu.style.right = `${Math.round(window.innerWidth - btnRect.right)}px`
+  }
+}
+
+/**
+ * ⋯ 菜单的快捷键提示：条目以 data-shortcut-action（快捷键配置里的动作名）或
+ * data-shortcut（固定组合键）声明，这里按当前配置填充到条目右侧的 .shortcut。
+ * 用户在设置里改键 / 恢复默认后经 onShortcutsChanged 重新填充。
+ */
+function refreshMenuShortcuts() {
+  const shortcuts = loadShortcuts()
+  document.querySelectorAll<HTMLElement>('#more-menu .menu-item').forEach((item) => {
+    const action = item.dataset.shortcutAction
+    const acc = action ? shortcuts[action] : item.dataset.shortcut
+    if (!acc) return
+    let hint = item.querySelector('.shortcut')
+    if (!hint) {
+      hint = document.createElement('span')
+      hint.className = 'shortcut'
+      item.appendChild(hint)
+    }
+    hint.textContent = formatAccelerator(acc)
+  })
 }
 
 /**
@@ -319,7 +365,12 @@ async function boot() {
     // 静态模板注入最先于一切 DOM 扫描：i18n 的 data-i18n 扫描与各 wire* 的
     // getElementById 都依赖完整 DOM（浮层/面板 HTML 在 src/templates/*.html）
     installStaticPartials()
+    // 图标占位（data-icon）先于文案填充：icon-only 按钮不带 data-i18n，两者互不干扰，
+    // 但图标必须在首帧前就位
+    mountIcons()
     applyDomTexts()
+    refreshMenuShortcuts()
+    onShortcutsChanged(refreshMenuShortcuts)
     // Mac 隐藏标题栏：工具栏让出红绿灯按钮的空间
     if (navigator.userAgent.includes('Macintosh')) {
       document.documentElement.classList.add('mac')
@@ -406,18 +457,28 @@ async function boot() {
     document
       .getElementById('sidebar-files-btn')
       ?.addEventListener('click', () => toggleSidebar('files'))
-    document.getElementById('export-btn')?.addEventListener('click', () => void saveDocument())
-    document
-      .getElementById('source-mode-btn')
-      ?.addEventListener('click', () => setSourceMode(!isSourceMode()))
     document
       .getElementById('sidebar-outline-btn')
       ?.addEventListener('click', () => toggleSidebar('outline'))
+    // 视图切换分段控件（编辑 / 分屏 / 源码）：三态互斥，点已按下的段不回退——
+    // 回退点另一段即可；快捷键 ⌘E / ⌘⇧E 仍是开关语义
+    document
+      .getElementById('view-wysiwyg-btn')
+      ?.addEventListener('click', () => setViewMode('wysiwyg'))
+    document.getElementById('view-split-btn')?.addEventListener('click', () => setViewMode('split'))
+    document
+      .getElementById('source-mode-btn')
+      ?.addEventListener('click', () => setViewMode('source'))
 
     // ⋯ 溢出菜单
     document.getElementById('menu-open-btn')?.addEventListener('click', () => {
       closeMoreMenu()
       void openDocument()
+    })
+    // 保存：顶栏不再放常驻按钮（已有 ⌘S、原生菜单与自动保存），菜单里保留可点击入口
+    document.getElementById('menu-save-btn')?.addEventListener('click', () => {
+      closeMoreMenu()
+      void saveDocument()
     })
     // 局部图谱：侧边栏「关系」面板，当前笔记的邻域迷你力导向图
     document.getElementById('menu-localgraph-btn')?.addEventListener('click', () => {
@@ -510,7 +571,9 @@ async function boot() {
     document.getElementById('more-btn')?.addEventListener('click', (e) => {
       e.stopPropagation()
       const menu = document.getElementById('more-menu')
-      if (menu) menu.hidden = !menu.hidden
+      if (!menu) return
+      if (menu.hidden) positionMoreMenu(menu, e.currentTarget as HTMLElement)
+      menu.hidden = !menu.hidden
     })
     // 点击菜单外任意位置收起
     document.addEventListener('click', (e) => {

@@ -309,11 +309,16 @@
   white-space: nowrap;
 }
 
-/* 面板关闭按钮（图谱 / 反链面板共用，Esc 与遮罩点击之外的显式出口） */
+/* 面板关闭 / 设置按钮（图谱 / 反链面板共用，Esc 与遮罩点击之外的显式出口）：
+   图标经 data-icon 注入（src/icons.ts），原先的文本字形 × / ⚙ / 「关闭」字体回退后
+   粗细不一；盒子固定为可点的小方块 */
 .panel-close {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 28px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: transparent;
@@ -321,6 +326,12 @@
   font-size: 14px;
   line-height: 1.2;
   cursor: pointer;
+}
+
+.panel-close svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 .panel-close:hover {
@@ -581,6 +592,12 @@
   color: var(--fg);
 }
 
+.ai-bubble-close svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
 .ai-action-list {
   display: flex;
   flex-wrap: wrap;
@@ -745,10 +762,16 @@
   font-size: 11px;
 }
 
-/* 关闭「×」与「清空」同规格：字号/内边距对齐，两按钮视觉等大 */
+/* 关闭图标与「清空」等高：小一号的无边框图标按钮 */
 .ai-chat-panel .panel-close:not(.ai-chat-title-btn) {
-  font-size: 11px;
-  padding: 0 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.ai-chat-panel .panel-close:not(.ai-chat-title-btn) svg {
+  width: 12px;
+  height: 12px;
 }
 
 .ai-chat-panel .panel-close:hover {

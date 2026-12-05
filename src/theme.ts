@@ -35,8 +35,7 @@ async function doApplyTheme(isDark: boolean) {
   // 深色类挂在 <html> 上（而非 body）：与 index.html 首帧防闪内联脚本同挂载点
   document.documentElement.classList.toggle('dark', isDark)
   setTheme(isDark)
-  const button = document.getElementById('theme-toggle')
-  if (button) button.textContent = isDark ? '☀️' : '🌙'
+  // 工具栏主题按钮的月亮 / 太阳图标由 html.dark 经 CSS 切换，无需在此改 DOM
   setMermaidTheme(isDark ? 'dark' : 'default')
   reThemeMermaid()
 }

@@ -32,12 +32,17 @@
   -webkit-app-region: no-drag;
 }
 
-/* 功能按钮组容器（字数 + 功能按钮）：内部间距与拖拽行为集中管理 */
-.toolbar-left {
+/* 功能按钮组：左侧（侧边栏开关）与右侧（字数 / 视图切换 / 主题 / ⋯）各一个容器。
+   两组都不伸缩，剩余宽度全部让给文件名；内部间距与拖拽行为集中管理
+   （组内空白处可作为拖拽区，按钮已各自 no-drag） */
+.toolbar-left,
+.toolbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* 组内空白处可作为拖拽区，按钮已各自 no-drag */
+  flex: none;
+  gap: 2px;
+  /* WebView2 / WKWebView 不解析 app-region：壳层 tmd-api-shim.js 的 dragHit 按
+     同款选择器语义复刻，改这里的拖拽区选择器须同步改 shim */
   -webkit-app-region: drag;
 }
 

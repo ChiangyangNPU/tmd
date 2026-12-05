@@ -4,7 +4,7 @@
  * - 语言包在 src/locales/*.json，键为嵌套结构
  * - 默认语言跟随系统，localStorage 'tmd:lang' 可覆盖
  * - 静态 HTML 文案通过 data-i18n（textContent）/ data-i18n-title /
- *   data-i18n-placeholder 属性批量替换；动态文案用 t()
+ *   data-i18n-aria-label / data-i18n-placeholder 属性批量替换；动态文案用 t()
  *
  * @author chiangyang
  */
@@ -145,6 +145,10 @@ export function applyDomTexts(root: ParentNode = document) {
   })
   root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
     el.title = t(el.dataset.i18nTitle as string)
+  })
+  // 图标按钮的无障碍名称：按钮内没有文字，读屏名称只能来自 aria-label
+  root.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel as string))
   })
   root.querySelectorAll<HTMLElement>('[data-i18n-placeholder]').forEach((el) => {
     el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder as string))

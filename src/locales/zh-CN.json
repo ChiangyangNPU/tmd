@@ -10,6 +10,8 @@
     "sourceMode": "源码",
     "sourceModeOn": "编辑",
     "sourceModeTitle": "切换 源码 / 所见即所得 模式 (Cmd/Ctrl+E)",
+    "viewGroup": "视图",
+    "wysiwygTitle": "所见即所得编辑 (Cmd/Ctrl+E)",
     "splitView": "分屏",
     "splitViewTitle": "左右分屏：源码与所见即所得并排，点哪一侧即可编辑那一侧 (Cmd/Ctrl+Shift+E)",
     "find": "查找",
@@ -31,7 +33,7 @@
     "prev": "上一个 (Shift+Enter)",
     "next": "下一个 (Enter)",
     "replace": "替换",
-    "replaceAll": "全部",
+    "replaceAll": "全部替换",
     "close": "关闭 (Esc)",
     "regexTitle": "正则表达式（不区分大小写，替换串可用 $1 / $&）",
     "regexInvalid": "正则无效"
