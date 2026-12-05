@@ -93,7 +93,7 @@ html.mac .toolbar {
 }
 
 /* Windows：自绘窗口按钮独占右缘；两组功能按钮都排到文件名左侧，与 Mac 左右镜像
-   （侧边栏开关最靠左，字数紧贴文件名；右侧组内部顺序反转）。
+   （侧边栏开关最靠左；右侧组内部顺序反转）。
    order 只改视觉顺序——文件名不可聚焦，键盘顺序不受影响；中段空白为拖拽区 */
 html.win .toolbar {
   padding-left: 12px;
@@ -193,11 +193,50 @@ html.win .more-menu {
   outline-offset: -2px;
 }
 
-/* 开关型图标按钮（侧边栏的大纲 / 文件栏）的已开启态：aria-pressed 由 main.ts 的
+/* 开关型图标按钮（侧边栏开关）的已开启态：aria-pressed 由 main.ts 的
    toggleSidebar 同步——此前按钮开与关外观完全相同，只能靠看侧边栏判断 */
 .icon-btn[aria-pressed='true'] {
   background: var(--bg-hover);
   color: var(--accent);
+}
+
+/* 窗口内菜单栏（src/menubar.ts）：Windows / Linux 没有系统菜单栏，顶栏左侧常驻
+   「文件 / 编辑 / 视图 / 导出 / 格式」；Mac 有系统菜单栏，整条不显示。
+   顶层按钮与图标按钮同高同圆角，悬停 / 展开时铺底色（展开态即 aria-expanded）。
+   按钮在 .toolbar 内，壳层 dragHit 的「.toolbar button 豁免」自动覆盖，按钮之间仍是拖拽区 */
+.menubar {
+  display: none;
+  align-items: center;
+  gap: 1px;
+  margin-left: 4px;
+}
+
+html.win .menubar {
+  display: flex;
+}
+
+.menubar-root {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menubar-root:hover,
+.menubar-root[aria-expanded='true'] {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.menubar-root:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 /* 视图切换（编辑 / 分屏 / 源码）：三态互斥的分段控件，当前模式所在段高亮。

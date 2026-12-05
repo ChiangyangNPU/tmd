@@ -40,3 +40,13 @@ export async function createSourceEditor(
   const { createSourceEditor: createImpl } = await loadCmModule()
   return createImpl(parent, markdown, editable, onDocChange, onCursorChange)
 }
+
+/**
+ * 源码侧撤销 / 重做（异步：首次调用时装载 CodeMirror 模块）
+ * @param view - 源码栏实例
+ * @param dir - undo 撤销 / redo 重做
+ */
+export async function sourceHistory(view: CMView, dir: 'undo' | 'redo'): Promise<void> {
+  const { sourceHistory: run } = await loadCmModule()
+  run(view, dir)
+}

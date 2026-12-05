@@ -56,7 +56,7 @@ import {
 import { wireFileChanged } from './external-change'
 import { wireDragDrop } from './dragdrop'
 import { applyFormatAction, wireLinkBar, closeLinkBar } from './format'
-import { wireContextMenu, closeContextMenu } from './context-menu'
+import { runClipboardCommand, wireContextMenu, closeContextMenu } from './context-menu'
 import { closeAiBubble, initAiBubble, openAiBubble, startAiAction } from './ai-popover'
 import { AI_ACTIONS } from './ai-actions'
 import { focusAiChatInput, wireAiChat } from './ai-chat'
@@ -97,10 +97,12 @@ import {
   getPmView,
   isSourceMode,
   canEditWysiwyg,
+  editCommand,
   setEditorHooks,
   flushMarkdownSync,
   jumpToHeading,
 } from './editor-core'
+import { toggleFullscreen, wireMenubar } from './menubar'
 import { initAutosave, isAutosaveOn, setAutosaveOn, stopAutosave } from './autosave'
 import {
   openSettings,
@@ -192,24 +194,26 @@ function positionMoreMenu(menu: HTMLElement, btn: HTMLElement) {
 }
 
 /**
- * ⋯ 菜单的快捷键提示：条目以 data-shortcut-action（快捷键配置里的动作名）或
- * data-shortcut（固定组合键）声明，这里按当前配置填充到条目右侧的 .shortcut。
+ * 快捷键提示：⋯ 溢出菜单与窗口内菜单栏的条目以 data-shortcut-action（快捷键配置里的
+ * 动作名）或 data-shortcut（固定组合键）声明，这里按当前配置填充到条目右侧的 .shortcut。
  * 用户在设置里改键 / 恢复默认后经 onShortcutsChanged 重新填充。
  */
 function refreshMenuShortcuts() {
   const shortcuts = loadShortcuts()
-  document.querySelectorAll<HTMLElement>('#more-menu .menu-item').forEach((item) => {
-    const action = item.dataset.shortcutAction
-    const acc = action ? shortcuts[action] : item.dataset.shortcut
-    if (!acc) return
-    let hint = item.querySelector('.shortcut')
-    if (!hint) {
-      hint = document.createElement('span')
-      hint.className = 'shortcut'
-      item.appendChild(hint)
-    }
-    hint.textContent = formatAccelerator(acc)
-  })
+  document
+    .querySelectorAll<HTMLElement>('#more-menu .menu-item, #menubar-popups .menu-item')
+    .forEach((item) => {
+      const action = item.dataset.shortcutAction
+      const acc = action ? shortcuts[action] : item.dataset.shortcut
+      if (!acc) return
+      let hint = item.querySelector('.shortcut')
+      if (!hint) {
+        hint = document.createElement('span')
+        hint.className = 'shortcut'
+        item.appendChild(hint)
+      }
+      hint.textContent = formatAccelerator(acc)
+    })
 }
 
 /**
@@ -605,14 +609,18 @@ async function boot() {
       )
       closeMoreMenu()
     })
-    // 浏览器环境没有离屏渲染能力，隐藏这三项（HTML / PDF 导出仍可用）；
-    // AI 问答依赖壳层网络与 Key 隔离，浏览器下连同侧边栏的 AI 标签一并隐藏
+    // 浏览器环境没有离屏渲染能力，隐藏这三项（HTML / PDF 导出仍可用），⋯ 菜单与
+    // 窗口内菜单栏的「导出」同条件；AI 问答依赖壳层网络与 Key 隔离，浏览器下连同
+    // 侧边栏的 AI 标签一并隐藏
     if (!native) {
       for (const id of [
         'menu-export-word-btn',
         'menu-export-longimage-btn',
         'menu-export-epub-btn',
         'menu-ai-chat-btn',
+        'menubar-export-word',
+        'menubar-export-longimage',
+        'menubar-export-epub',
       ]) {
         const btn = document.getElementById(id)
         if (btn) btn.hidden = true
@@ -904,6 +912,28 @@ async function boot() {
       menuHandlers[action]?.()
     }
     native?.onMenu(dispatchMenuAction)
+
+    // 窗口内菜单栏（Windows / Linux）：条目动作与原生菜单事件走同一条分发路。
+    // 自动保存 / 重新载入 / 全屏在 macOS 是壳内（原生菜单）处理的，这里对应到渲染层实现；
+    // 撤销 / 重做 / 全选与剪贴板命令面向当前可编辑侧
+    wireMenubar({
+      run: (action) => {
+        if (action === 'autosave') return setAutosaveOn(!isAutosaveOn())
+        if (action === 'view-reload') return location.reload()
+        if (action === 'view-fullscreen') return toggleFullscreen()
+        if (action.startsWith('recent::')) return void openPath(action.slice('recent::'.length))
+        if (action.startsWith('edit-')) {
+          const edit = action.slice('edit-'.length)
+          if (edit === 'undo' || edit === 'redo' || edit === 'select-all')
+            return void editCommand(edit)
+          return runClipboardCommand(edit as 'cut' | 'copy' | 'paste', !canEditWysiwyg())
+        }
+        dispatchMenuAction(action)
+      },
+      recents: recentList,
+      isAutosaveOn,
+      canFormat: () => canEditWysiwyg() && !!getPmView(),
+    })
 
     // 命令面板命令源：标题/关键词表集中在此（i18n 键全部复用既有 menu.*/settings.* 组）
     const COMMAND_DEFS: Record<string, [string, string]> = {

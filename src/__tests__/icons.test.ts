@@ -37,6 +37,8 @@ describe('iconSvg 图标标记', () => {
       'close',
       'chevron-up',
       'chevron-down',
+      'chevron-right',
+      'check',
       'sliders',
     ] as const) {
       const svg = iconSvg(name)

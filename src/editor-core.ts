@@ -49,8 +49,9 @@ import { patchTextEscaping, pipeBreakEscapingRemark } from './text-escaping'
 import { formatKeymap } from './format'
 import { focusPlugin } from './writing-modes'
 import { collectOutline, renderOutline } from './outline'
-import { createSourceEditor } from './sourcemode'
+import { createSourceEditor, sourceHistory } from './sourcemode'
 import type { EditorView as SourceView } from 'codemirror'
+import { redo, undo } from '@milkdown/kit/prose/history'
 import { t } from './i18n'
 import { blockOrdinal, setCursorPosition, updateReadingTime, type CursorPos } from './statusbar'
 
@@ -356,6 +357,35 @@ function pushCursorPosition(): void {
     return
   }
   if (pmView) setCursorPosition(pmCursorPosition(pmView))
+}
+
+/**
+ * 窗口内菜单「编辑」组的编辑器侧命令：对可编辑侧执行。
+ * 撤销 / 重做走编辑器自己的 history 栈（所见即所得 = ProseMirror history，
+ * 源码 = CodeMirror history），不能用 document.execCommand('undo')——那是浏览器的撤销栈，
+ * ProseMirror 不接管，结果是浏览器直接改 DOM 再被解析回文档，与快捷键的撤销不是同一段历史
+ * @param command - undo 撤销 / redo 重做 / select-all 全选
+ */
+export async function editCommand(command: 'undo' | 'redo' | 'select-all'): Promise<void> {
+  if (viewMode !== 'wysiwyg' && activePane === 'cm' && cmView) {
+    const cm = cmView
+    if (command === 'select-all') {
+      cm.dispatch({ selection: { anchor: 0, head: cm.state.doc.length } })
+    } else {
+      await sourceHistory(cm, command)
+    }
+    cm.focus()
+    return
+  }
+  const view = pmView
+  if (!view) return
+  if (command === 'select-all') {
+    const { doc } = view.state
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, 0, doc.content.size)))
+  } else {
+    ;(command === 'undo' ? undo : redo)(view.state, view.dispatch)
+  }
+  view.focus()
 }
 
 /**

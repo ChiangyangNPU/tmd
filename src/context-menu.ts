@@ -184,6 +184,17 @@ function runAction(action: MenuAction) {
   }
 }
 
+/**
+ * 窗口内菜单「编辑」组的剪切 / 复制 / 粘贴：与右键菜单同一条实现（runAction），
+ * 面向调用方指定的一侧。
+ * @param action - 剪切 / 复制 / 粘贴
+ * @param sourceSide - 源码是否为当前可编辑侧
+ */
+export function runClipboardCommand(action: 'cut' | 'copy' | 'paste', sourceSide: boolean): void {
+  menuSide = sourceSide ? 'source' : 'wysiwyg'
+  runAction(action)
+}
+
 /** 浏览器模式降级：剪贴板 API 读文本插入（丢失富格式，属已知限制） */
 async function pasteViaClipboardApi(view: import('@milkdown/kit/prose/view').EditorView) {
   try {

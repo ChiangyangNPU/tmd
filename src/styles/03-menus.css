@@ -1,5 +1,6 @@
 /*
- * 03-menus.css —— 菜单：⋯ 溢出菜单 / 编辑区与标签栏右键菜单（.menu-item 通用样式）
+ * 03-menus.css —— 菜单：⋯ 溢出菜单 / 编辑区与标签栏右键菜单（.menu-item 通用样式）/
+ *                窗口内菜单栏的下拉面板
  *
  * 由原 style.css 按分节注释拆分；保持原级联顺序（见 style.css 汇总说明）。
  */
@@ -75,4 +76,111 @@
   right: auto;
   left: 0;
   z-index: 30;
+}
+
+/* ---------------- 窗口内菜单栏的下拉面板（src/menubar.ts） ----------------
+   外观沿用 .more-menu；位置由 menubar.ts 在展开时对齐到顶层按钮下方（left 写内联），
+   这里只覆盖 more-menu 的兜底定位。选择器带 html.win：菜单栏只在该平台出现，
+   且要压过 05-platform.css 的 html.win .more-menu 兜底值——本文件先加载，
+   同特异性会输给后者，故再叠一个类把特异性抬高 */
+html.win .more-menu.menubar-popup {
+  top: 45px;
+  right: auto;
+  left: 0;
+  z-index: 21;
+  min-width: 208px;
+  /* 「格式」有 18 项（约 660px），窗口最小高 600 下放不下：限制在视口内滚动，
+     而不是让底部几项掉到窗口外够不着（键盘聚焦时浏览器自动滚到可见处） */
+  max-height: calc(100vh - 53px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* 「文件」带溢出的子菜单（绝对定位），面板不能裁剪；它最短，最小窗口高度下也放得下 */
+html.win .more-menu.menubar-popup#menubar-file {
+  overflow: visible;
+}
+
+#menubar-popups .menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* 「打开最近文件」：悬停 / 聚焦展开右侧子菜单（纯 CSS，无需 JS 维持）。
+   子菜单向左压住本条的右内边距：它是本条的后代，悬停子菜单仍算悬停本条，
+   指针从条目横向移入子菜单不会经过「两者都不悬停」的空隙 */
+.has-sub {
+  position: relative;
+  cursor: default;
+}
+
+.submenu-arrow {
+  display: inline-flex;
+  margin-left: auto;
+  padding-left: 24px;
+  color: var(--muted);
+}
+
+.submenu-arrow svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+html.win .menubar-popup .menubar-sub {
+  position: absolute;
+  top: -7px;
+  left: calc(100% - 6px);
+  right: auto;
+  z-index: 22;
+  display: none;
+  min-width: 208px;
+  max-width: 320px;
+}
+
+/* 展开规则的选择器带上 html.win .menubar-popup 前缀：上面的隐藏规则靠它压过
+   05-platform.css 的兜底定位，特异性被抬高，这里必须同级才轮得到显示 */
+html.win .menubar-popup .has-sub:hover > .menubar-sub,
+html.win .menubar-popup .has-sub:focus-within > .menubar-sub {
+  display: block;
+}
+
+/* 最近文件的条目名可能很长：单行省略 */
+.menubar-sub .menu-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 勾选态条目（自动保存 / 全屏）：对勾画在条目左侧留白里（面板 6px 内边距 + 条目 12px
+   内边距 = 文字距面板边缘 18px，14px 的对勾放在 2px 处正好落在留白内），
+   不挤占文字起始位置，同菜单内各条目的文字因此保持左对齐 */
+.menu-check-item {
+  position: relative;
+}
+
+.menu-check {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  display: inline-flex;
+  transform: translateY(-50%);
+  color: var(--accent);
+}
+
+.menu-check svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* 未勾选时对勾占位不可见：条目仍可通过键盘聚焦，由 aria-checked 播报状态 */
+.menu-check-item[aria-checked='false'] .menu-check {
+  visibility: hidden;
+}
+
+/* 格式菜单在源码为可编辑侧时整组置灰：格式命令只作用于所见即所得侧 */
+.menubar-popup.is-muted > .menu-item {
+  opacity: 0.45;
+  pointer-events: none;
 }

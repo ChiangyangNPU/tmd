@@ -239,6 +239,14 @@ pub(crate) fn handle_window_event(window: &tauri::Window, event: &tauri::WindowE
                     .state::<WinStateTracker>()
                     .save_now(window.app_handle());
             }
+            // 网页全屏（Windows 窗口内菜单的「视图 → 全屏」，HTML 全屏 API 经运行时
+            // 切为无边框全屏）期间窗口铺满屏幕：此时的几何不是用户的「非最大化最近
+            // 几何」，不记录——否则全屏中退出应用，下次启动窗口以全屏尺寸出现却不是
+            // 全屏。macOS 的原生全屏沿用既有行为
+            #[cfg(not(target_os = "macos"))]
+            if window.is_fullscreen().unwrap_or(false) {
+                return;
+            }
             // 几何记录 + 防抖 500ms 落盘（高频事件不刷盘；代数防抖——
             // 落盘线程醒来时代数未变才写）。**存逻辑坐标**：恢复端
             // builder.inner_size/position 吃逻辑值，物理直存会在 retina

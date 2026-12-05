@@ -26,6 +26,67 @@
           data-i18n-title="toolbar.sidebarTitle"
           data-i18n-aria-label="toolbar.sidebar"
         ></button>
+        <!-- 窗口内菜单栏（Windows / Linux 没有系统菜单栏；Mac 有系统菜单栏，整条不显示）：
+             文件 / 编辑 / 视图 / 导出 / 格式，结构与条目对齐 macOS 原生菜单（src-tauri/src/menu.rs）。
+             data-menu 指向下拉面板的 id；面板在工具栏之外的 <template data-partial="menubar"> 里
+             （工具栏整行是窗口拖拽区）。交互见 src/menubar.ts -->
+        <nav id="menubar" class="menubar" role="menubar" data-i18n-aria-label="menu.menubarLabel">
+          <button
+            type="button"
+            class="menubar-root"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-menu="menubar-file"
+            data-i18n="menu.file"
+          >
+            文件
+          </button>
+          <button
+            type="button"
+            class="menubar-root"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-menu="menubar-edit"
+            data-i18n="menu.edit"
+          >
+            编辑
+          </button>
+          <button
+            type="button"
+            class="menubar-root"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-menu="menubar-view"
+            data-i18n="menu.view"
+          >
+            视图
+          </button>
+          <button
+            type="button"
+            class="menubar-root"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-menu="menubar-export"
+            data-i18n="menu.export"
+          >
+            导出
+          </button>
+          <button
+            type="button"
+            class="menubar-root"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-menu="menubar-format"
+            data-i18n="menu.format"
+          >
+            格式
+          </button>
+        </nav>
       </div>
       <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
       <div class="toolbar-right">
@@ -100,6 +161,8 @@
     </header>
 
     <template data-partial="menus"></template>
+
+    <template data-partial="menubar"></template>
 
     <template data-partial="quick-switch"></template>
 
