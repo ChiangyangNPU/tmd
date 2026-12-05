@@ -27,6 +27,7 @@ function loadCmModule(): Promise<typeof import('./sourcemode-cm')> {
  * @param markdown - markdown 全文
  * @param editable - 是否可编辑（分屏的只读跟随侧传 false：文本仍可选中复制，但不能输入）
  * @param onDocChange - 文档变更回调（分屏时用于把改动同步给另一侧）
+ * @param onCursorChange - 选区变化回调（状态栏的行 / 列显示；文档变化时选区也可能移动，一并通知）
  * @returns CodeMirror 视图实例
  */
 export async function createSourceEditor(
@@ -34,7 +35,8 @@ export async function createSourceEditor(
   markdown: string,
   editable = true,
   onDocChange?: (markdown: string) => void,
+  onCursorChange?: () => void,
 ): Promise<CMView> {
   const { createSourceEditor: createImpl } = await loadCmModule()
-  return createImpl(parent, markdown, editable, onDocChange)
+  return createImpl(parent, markdown, editable, onDocChange, onCursorChange)
 }

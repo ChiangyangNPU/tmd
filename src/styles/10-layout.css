@@ -8,9 +8,16 @@
 
 .workbench {
   display: flex;
-  /* 45px = 工具栏 44px + 1px 底边框（两平台顶栏均为单行） */
-  height: calc(100vh - 45px);
+  /* 45px = 工具栏 44px + 1px 底边框（两平台顶栏均为单行）；
+     24px = 底部状态栏高度（含 1px 顶边框） */
+  height: calc(100vh - 45px - 24px);
   overflow: hidden;
+}
+
+/* 「设置 → 显示状态栏」关闭（html.no-status-bar，boot.js 首帧前可先挂）：
+   状态栏不占位，高度还给工作区 */
+html.no-status-bar .workbench {
+  height: calc(100vh - 45px);
 }
 
 .sidebar {
@@ -382,6 +389,77 @@
   opacity: 1;
   background: var(--code-bg);
   color: var(--fg);
+}
+
+/* ---------------- 底部状态栏 ----------------
+   单行信息条（src/statusbar.ts 写入）：左侧字数与阅读时间，右侧光标位置、
+   文件编码与换行、保存状态。与顶栏同为「框住内容的条」，底色跟随 --toolbar-bg */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 24px;
+  padding: 0 16px;
+  border-top: 1px solid var(--border);
+  background: var(--toolbar-bg);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* 纯展示区：拖拽选字没有意义 */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 开关关闭：整条隐藏（html 类由 boot.js / statusbar.ts 维护） */
+html.no-status-bar .status-bar {
+  display: none;
+}
+
+/* 字数是主信息，用前景色；其余各项为次要信息（继承弱化色） */
+.status-bar .word-count {
+  color: var(--fg);
+}
+
+/* 中间的伸缩占位：左右两组各自贴边 */
+.status-grow {
+  flex: 1;
+}
+
+/* 空值项整格隐藏（兜住带 display 的子项，保证 hidden 属性生效） */
+.status-bar [hidden] {
+  display: none;
+}
+
+/* 保存状态：前置圆点，颜色随状态变化（已保存 = 弱化） */
+.status-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-save::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status-save.is-dirty::before,
+.status-save.is-saving::before {
+  background: var(--accent);
+}
+
+/* 保存失败：文字与圆点同为错误色（比换色更明确） */
+.status-save.is-failed {
+  color: var(--error-fg);
+}
+
+.status-save.is-failed::before {
+  background: var(--error-fg);
 }
 
 /* ---------------- 视图容器：所见即所得 / 源码 / 左右分屏 ---------------- */

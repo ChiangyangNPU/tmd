@@ -21,6 +21,7 @@ export const CUSTOM_CSS_KEY = 'tmd:custom-css'
 export const THEME_FILE_KEY = 'tmd:theme-file'
 export const SOURCE_LINENOS_KEY = 'tmd:src-linenos'
 export const SPELLCHECK_KEY = 'tmd:spellcheck'
+export const STATUS_BAR_KEY = 'tmd:status-bar'
 export const SPLIT_RATIO_KEY = 'tmd:split-ratio'
 export const SIDEBAR_WIDTH_KEY = 'tmd:sidebar-width'
 export const TYPOGRAPHY_KEY = 'tmd:typography'
@@ -223,6 +224,16 @@ export function getSourceLineNumbers(): boolean {
 /** 持久化源码模式行号开关 */
 export function setSourceLineNumbers(enabled: boolean) {
   localStorage.setItem(SOURCE_LINENOS_KEY, enabled ? 'true' : 'false')
+}
+
+/** 底部状态栏是否显示（默认显示） */
+export function getStatusBarVisible(): boolean {
+  return localStorage.getItem(STATUS_BAR_KEY) !== 'false'
+}
+
+/** 持久化状态栏显示开关 */
+export function setStatusBarVisible(enabled: boolean) {
+  localStorage.setItem(STATUS_BAR_KEY, enabled ? 'true' : 'false')
 }
 
 /** 是否开启拼写检查（默认关闭：Chromium 对可编辑内容默认开启，且内置词典仅英语） */

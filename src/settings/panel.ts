@@ -12,6 +12,8 @@ import {
   getCustomCss,
   getSourceLineNumbers,
   setSourceLineNumbers,
+  getStatusBarVisible,
+  setStatusBarVisible,
   getSpellcheckEnabled,
   setSpellcheckEnabled,
   getFocusMode,
@@ -28,6 +30,7 @@ import { setFocusMode, setTypewriterMode } from '../writing-modes'
 import { renderTabs, updateTitle } from '../tabs'
 import { reloadFolderTrees, showToast } from '../files'
 import { currentMarkdown, updateWordCount } from '../editor-core'
+import { applyStatusBarVisibility } from '../statusbar'
 import pkg from '../../package.json'
 import { degradePicGoOption, getCurrentImageStrategy, loadPicGoConfig, togglePicGoSection, wireImageSection } from './image'
 import { loadAiConfig, resetAiFormDirty, wireAiSection } from './ai'
@@ -53,7 +56,7 @@ export function applySpellcheck() {
 const NAV_SECTIONS: { target: string; sections: string[] }[] = [
   { target: 'sec-theme', sections: ['sec-theme', 'sec-css', 'sec-lang'] },
   { target: 'sec-typography', sections: ['sec-typography'] },
-  { target: 'sec-linenos', sections: ['sec-linenos', 'sec-spellcheck', 'sec-writing'] },
+  { target: 'sec-linenos', sections: ['sec-linenos', 'sec-statusbar', 'sec-spellcheck', 'sec-writing'] },
   { target: 'sec-autosave', sections: ['sec-autosave', 'sec-image', 'picgo-config-section'] },
   { target: 'sec-ai', sections: ['sec-ai'] },
   { target: 'sec-shortcuts', sections: ['sec-shortcuts'] },
@@ -208,6 +211,8 @@ export function openSettings() {
   if (linenoBox) linenoBox.checked = getSourceLineNumbers()
   const spellcheckBox = document.getElementById('set-spellcheck') as HTMLInputElement | null
   if (spellcheckBox) spellcheckBox.checked = getSpellcheckEnabled()
+  const statusBarBox = document.getElementById('set-statusbar') as HTMLInputElement | null
+  if (statusBarBox) statusBarBox.checked = getStatusBarVisible()
   const focusBox = document.getElementById('set-focus-mode') as HTMLInputElement | null
   if (focusBox) focusBox.checked = getFocusMode()
   const typewriterBox = document.getElementById('set-typewriter-mode') as HTMLInputElement | null
@@ -357,6 +362,11 @@ export function wireSettings() {
     const enabled = (e.target as HTMLInputElement).checked
     setSourceLineNumbers(enabled)
     document.body.classList.toggle('src-no-linenos', !enabled)
+  })
+  // 底部状态栏显示开关：持久化 + html class 即时生效（隐藏后高度同步还给工作区）
+  document.getElementById('set-statusbar')?.addEventListener('change', (e) => {
+    setStatusBarVisible((e.target as HTMLInputElement).checked)
+    applyStatusBarVisibility()
   })
   // 拼写检查开关：持久化 + 容器 spellcheck 属性即时生效（可编辑根经继承获得，无需重建）
   document.getElementById('set-spellcheck')?.addEventListener('change', (e) => {

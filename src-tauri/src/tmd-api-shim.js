@@ -151,11 +151,11 @@
   })
   // 自绘标题栏拖拽区：早期 Electron 壳用 CSS -webkit-app-region（02-toolbar.css），
   // WebView2 / WKWebView 不解析该属性，这里按同款选择器语义复刻——
-  // .toolbar / .toolbar-left 为拖拽区，.toolbar button / .toolbar .word-count 豁免；
+  // .toolbar / .toolbar-left 为拖拽区，.toolbar button 豁免；
   // 与 02-toolbar.css 双侧同步维护（同 wikilinks 的两侧同构约定）。
   function dragHit(el) {
     for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
-      if (n.matches('.toolbar button, .toolbar .word-count')) return false
+      if (n.matches('.toolbar button')) return false
       if (n.matches('.toolbar, .toolbar-left')) return true
     }
     return false

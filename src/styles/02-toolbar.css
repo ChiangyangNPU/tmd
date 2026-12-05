@@ -26,13 +26,12 @@
   user-select: none;
 }
 
-/* 按钮和计数不参与拖拽，保证可点击 */
-.toolbar button,
-.toolbar .word-count {
+/* 按钮不参与拖拽，保证可点击 */
+.toolbar button {
   -webkit-app-region: no-drag;
 }
 
-/* 功能按钮组：左侧（侧边栏开关）与右侧（字数 / 视图切换 / 主题 / ⋯）各一个容器。
+/* 功能按钮组：左侧（侧边栏开关）与右侧（视图切换 / 主题 / ⋯）各一个容器。
    两组都不伸缩，剩余宽度全部让给文件名；内部间距与拖拽行为集中管理
    （组内空白处可作为拖拽区，按钮已各自 no-drag） */
 .toolbar-left,

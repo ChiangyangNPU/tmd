@@ -47,6 +47,7 @@ import { invalidateWikiIndex, wikiIndexOnSave, getWikiLinks } from './wikilink-i
 import { rewriteLinksForRename } from './link-rewrite'
 import { relativeFsPath, isSameFsPath, dirOf } from './fs-path'
 import { t } from './i18n'
+import { noteSaveEnd, noteSaveStart, type SaveOutcome } from './statusbar'
 
 /** 已打开文件夹的目录列表缓存（绝对路径 → 该目录的直接子项）；每个目录首次展开时懒加载 */
 const folderChildrenCache = new Map<string, FileEntry[]>()
@@ -245,10 +246,24 @@ function tabFileMeta(tab: DocTab): TextFileMeta | undefined {
   return { encoding: tab.encoding, bom: tab.bom ?? false, lineEnding: tab.lineEnding ?? 'lf' }
 }
 
-/** 实际写盘（由 saveDocument 串行调用）：成功后推进基准并按需清脏，失败保留脏标记 */
+/**
+ * 实际写盘（由 saveDocument 串行调用）：成功后推进基准并按需清脏，失败保留脏标记。
+ * 整个流程向底部状态栏报一次保存状态（成功 / 失败 / 取消另存为；抛异常按失败计）
+ */
 async function doSaveDocument(tab: DocTab, markdown: string, saveAs: boolean) {
   // 捕获到执行之间标签可能已被用户"放弃修改"关闭：明确放弃的内容不得再写盘
   if (!isTabOpen(tab)) return
+  let outcome: SaveOutcome = 'failed'
+  noteSaveStart(tab.id)
+  try {
+    outcome = await writeDocument(tab, markdown, saveAs)
+  } finally {
+    noteSaveEnd(tab.id, outcome)
+  }
+}
+
+/** 写盘主体（doSaveDocument 包一层状态栏提示后调用），返回这次流程的结果 */
+async function writeDocument(tab: DocTab, markdown: string, saveAs: boolean): Promise<SaveOutcome> {
   if (native) {
     try {
       const meta = tabFileMeta(tab)
@@ -260,7 +275,7 @@ async function doSaveDocument(tab: DocTab, markdown: string, saveAs: boolean) {
         const result = meta
           ? await native.saveFileAs(markdown, tab.name, meta)
           : await native.saveFileAs(markdown, tab.name)
-        if (!result) return
+        if (!result) return 'cancelled'
         tab.path = result.path
         tab.name = result.name
         pushRecentWithRender(result.path, result.name)
@@ -269,7 +284,7 @@ async function doSaveDocument(tab: DocTab, markdown: string, saveAs: boolean) {
       // 磁盘满 / 权限拒绝 / 路径失效：保留脏标记（关闭时仍会确认），并明确告知用户
       console.error('[tmd] 保存失败', err)
       showToast(t('files.saveFailed'))
-      return
+      return 'failed'
     }
     // 另存为会改变标签关联路径：按新集合重同步外部修改监视
     syncFileWatchers()
@@ -300,6 +315,7 @@ async function doSaveDocument(tab: DocTab, markdown: string, saveAs: boolean) {
   // 已无未保存内容时清除恢复副本，避免下次启动"复活"已保存的旧文档
   if (!hasDirty()) clearDoc()
   updateTitle()
+  return 'saved'
 }
 
 /** 打开文件夹：追加到工作区列表并展开（同路径去重），第一层列表缓存到内存（仅桌面壳） */

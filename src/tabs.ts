@@ -106,6 +106,18 @@ export function setOnActiveTabChanged(fn: (() => void) | null) {
   onActiveTabChanged = fn
 }
 
+/**
+ * 标题同步的订阅者（底部状态栏据此刷新编码 / 换行 / 保存状态）：切标签、置脏、
+ * 清脏、保存成功、语言切换都经 updateTitle。与上面两个单槽回调不同，这里允许
+ * 多个订阅者；无人需要注销（生命周期与窗口一致）。
+ */
+const titleListeners = new Set<() => void>()
+
+/** 订阅标题同步（每次 updateTitle 末尾触发） */
+export function onTitleChanged(cb: () => void) {
+  titleListeners.add(cb)
+}
+
 /** 可被"打开文件"原地替换的空白标签索引（无路径、无修改、空内容、非恢复），无则 -1 */
 export function blankIndex(): number {
   return tabs.findIndex((t) => !t.path && !t.recovered && !t.dirty && t.markdown === '')
@@ -139,6 +151,7 @@ export function updateTitle() {
   if (el) el.textContent = text
   // 相对路径图片的显示解析目录跟随当前文档位置
   setImageBaseDir(getActiveBaseDir())
+  for (const cb of titleListeners) cb()
 }
 
 /** 把任一标签页的未保存状态同步给壳层（关闭确认用） */

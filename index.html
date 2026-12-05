@@ -29,7 +29,6 @@
       </div>
       <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
       <div class="toolbar-right">
-        <span id="word-count" class="word-count">0 字</span>
         <!-- 视图切换：编辑 / 分屏 / 源码 三态互斥的分段控件，
              按下态由 editor-core 按 viewMode 同步到 aria-pressed -->
         <div class="view-switch" role="group" data-i18n-aria-label="toolbar.viewGroup">
@@ -257,6 +256,18 @@
         </div>
       </main>
     </div>
+
+    <!-- 底部状态栏（src/statusbar.ts）：左侧字数（有选区时「已选 / 共」）与阅读时间，
+         右侧依次为光标位置、文件编码与换行、保存状态（圆点颜色随状态变化）。
+         「设置 → 显示状态栏」关闭时挂 html.no-status-bar：状态栏隐藏，高度还给工作区 -->
+    <footer class="status-bar">
+      <span id="word-count" class="word-count">0 字</span>
+      <span id="reading-time" class="status-item" hidden></span>
+      <span class="status-grow"></span>
+      <span id="status-pos" class="status-item"></span>
+      <span id="status-meta" class="status-item"></span>
+      <span id="status-save" class="status-item status-save"></span>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

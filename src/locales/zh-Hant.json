@@ -45,6 +45,16 @@
     "relations": "關聯",
     "ai": "AI"
   },
+  "status": {
+    "readingTime": "約 {minutes} 分鐘",
+    "posBlock": "第 {n} 段，第 {col} 字",
+    "posLine": "第 {line} 行，第 {col} 欄",
+    "unsaved": "未儲存",
+    "saving": "儲存中…",
+    "saved": "已儲存 {time}",
+    "savedClean": "已儲存",
+    "saveFailed": "儲存失敗"
+  },
   "outline": {
     "empty": "尚無標題"
   },
@@ -331,6 +341,8 @@
     "themesOpenFailed": "無法開啟主題資料夾",
     "lineNumbers": "顯示行號",
     "lineNumbersHint": "原始碼模式左側的行號與摺疊標記（關閉後立即生效）",
+    "statusBar": "顯示狀態列",
+    "statusBarHint": "視窗底部顯示字數、閱讀時間、游標位置、檔案編碼與儲存狀態（關閉後立即生效）",
     "spellcheck": "拼字檢查",
     "spellcheckHint": "在編輯內容下以紅色波浪線標記詞典查不到的詞（預設關閉；內建詞典僅英語，中文不檢查）",
     "typography": "排版",

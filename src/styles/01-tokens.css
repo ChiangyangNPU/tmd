@@ -56,7 +56,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  /* 固定视口布局（工具栏+工作区=100vh），窗口级滚动条永不出现；
+  /* 固定视口布局（工具栏+工作区+状态栏=100vh），窗口级滚动条永不出现；
      mermaid 渲染会临时往 body 挂 SVG 元素，溢出会被这里裁掉 */
   overflow: hidden;
   background: var(--bg);

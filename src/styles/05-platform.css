@@ -143,17 +143,6 @@ html.win .more-menu {
   display: none;
 }
 
-.word-count {
-  font-size: 12px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 字数两侧留白：与文件名、视图切换之间都比组内 2px 间距宽一档 */
-.toolbar-right .word-count {
-  margin: 0 6px;
-}
-
 /* 带边框的文字按钮：查找 / 链接栏的动作与侧边栏的「＋文件夹」 */
 .tool-btn {
   border: 1px solid var(--border);

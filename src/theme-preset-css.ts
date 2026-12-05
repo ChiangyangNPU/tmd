@@ -171,14 +171,20 @@ html[data-theme-preset='glass'] body {
   background-size: cover;
 }
 
-/* ---- 玻璃条：工具栏 / 查找栏（链接栏同 .find-bar） ---- */
+/* ---- 玻璃条：工具栏 / 查找栏（链接栏同 .find-bar）/ 标签栏 / 底部状态栏 ---- */
 html[data-theme-preset='glass'] .toolbar,
 html[data-theme-preset='glass'] .find-bar,
-html[data-theme-preset='glass'] .tab-bar {
+html[data-theme-preset='glass'] .tab-bar,
+html[data-theme-preset='glass'] .status-bar {
   background-color: var(--glass-bar);
   backdrop-filter: var(--glass-blur);
   border-bottom-color: var(--glass-edge);
   box-shadow: var(--glass-highlight);
+}
+
+/* 底部状态栏的分隔边框在上方 */
+html[data-theme-preset='glass'] .status-bar {
+  border-top-color: var(--glass-edge);
 }
 
 /* ---- 侧边栏：整块玻璃立板 ---- */
@@ -413,11 +419,12 @@ html[data-theme-preset='liquid'] body {
   background-size: cover;
 }
 
-/* ---- 折射玻璃条：工具栏 / 查找栏 / 标签栏 / 侧边栏 ---- */
+/* ---- 折射玻璃条：工具栏 / 查找栏 / 标签栏 / 侧边栏 / 底部状态栏 ---- */
 html[data-theme-preset='liquid'] .toolbar,
 html[data-theme-preset='liquid'] .find-bar,
 html[data-theme-preset='liquid'] .tab-bar,
-html[data-theme-preset='liquid'] .sidebar {
+html[data-theme-preset='liquid'] .sidebar,
+html[data-theme-preset='liquid'] .status-bar {
   background-color: var(--lq-bar);
   backdrop-filter: var(--lq-glass);
   border-color: var(--lq-edge);

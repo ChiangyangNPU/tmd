@@ -15,7 +15,12 @@ import { mathLazyPlugins } from './math-lazy'
 import { prismLazy } from './prism-lazy'
 import type { EditorView } from '@milkdown/kit/prose/view'
 import { Fragment, Slice } from '@milkdown/kit/prose/model'
-import { Plugin as ProsePlugin, TextSelection, type Transaction } from '@milkdown/kit/prose/state'
+import {
+  Plugin as ProsePlugin,
+  NodeSelection,
+  TextSelection,
+  type Transaction,
+} from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 import type { Node as ProseNode } from '@milkdown/kit/prose/model'
 import { mermaidPlugins } from './mermaid'
@@ -47,6 +52,7 @@ import { collectOutline, renderOutline } from './outline'
 import { createSourceEditor } from './sourcemode'
 import type { EditorView as SourceView } from 'codemirror'
 import { t } from './i18n'
+import { blockOrdinal, setCursorPosition, updateReadingTime, type CursorPos } from './statusbar'
 
 /** 视图模式：所见即所得 / 纯源码 / 左右分屏（源码 + 所见即所得） */
 export type ViewMode = 'wysiwyg' | 'source' | 'split'
@@ -207,8 +213,9 @@ export function onViewModeChange(cb: () => void): void {
   viewModeListeners.add(cb)
 }
 
-/** 模式或可编辑侧变化后通知订阅者 */
+/** 模式或可编辑侧变化后通知订阅者（状态栏的光标位置先于此同步：口径随可编辑侧切换） */
 function notifyViewModeChange() {
+  pushCursorPosition()
   for (const cb of viewModeListeners) cb()
 }
 
@@ -268,16 +275,17 @@ export function jumpToHeading(heading: string): boolean {
   return false
 }
 
-/** 工具栏字数文案（纯函数）：有选区时展示「已选 / 全文」双数字 */
+/** 字数文案（纯函数，显示在底部状态栏）：有选区时展示「已选 / 全文」双数字 */
 export function formatWordCount(total: number, selected = 0): string {
   if (selected > 0) return t('editor.wordCountSelected', { selected, total })
   return t('editor.wordCount', { count: total })
 }
 
-/** 刷新工具栏字数统计（去空白字符后的长度；selected 为选区去空白字符数） */
+/** 刷新状态栏字数统计与阅读时间（去空白字符后的长度；selected 为选区去空白字符数） */
 export function updateWordCount(markdown: string, selected = 0) {
   const el = document.getElementById('word-count')
   if (el) el.textContent = formatWordCount(markdown.replace(/\s/g, '').length, selected)
+  updateReadingTime(markdown)
   // 大文档渲染模式开关（阈值与分帧挂载一致）：视口外的顶层块与列表项跳过
   // 渲染与无障碍树构建（content-visibility，样式见 06-editor-page.css）——
   // 治理 macOS AX 全量遍历超时。挂载（target 全文）与编辑（低优合并回调）
@@ -286,7 +294,7 @@ export function updateWordCount(markdown: string, selected = 0) {
 }
 
 // ---------------------------------------------------------------------------
-// 选区字数跟踪：选区/文档变化后 150ms 合并刷新一次工具栏（拖拽选择时
+// 选区字数跟踪：选区/文档变化后 150ms 合并刷新一次状态栏（拖拽选择时
 // selectionchange 高频，直接刷会抖动）。空选区回落全文计数。
 // ---------------------------------------------------------------------------
 
@@ -301,6 +309,8 @@ const selectionWordCount = $prose(
           if (prevState.selection.eq(view.state.selection) && prevState.doc.eq(view.state.doc)) {
             return
           }
+          // 光标位置只读节点结构（不序列化文档），直接刷新；字数统计仍走防抖
+          pushCursorPosition()
           window.clearTimeout(selectionCountTimer)
           selectionCountTimer = setTimeout(() => {
             const { from, to, empty } = view.state.selection
@@ -313,6 +323,40 @@ const selectionWordCount = $prose(
       }),
     }),
 )
+
+// ---------------------------------------------------------------------------
+// 光标位置（底部状态栏）：所见即所得按「段 / 字」，源码按「行 / 列」，始终跟随可编辑侧。
+// ---------------------------------------------------------------------------
+
+/** 所见即所得侧光标位置：段序号见 statusbar.blockOrdinal；字序号 = 段内光标前的字符数 + 1 */
+function pmCursorPosition(view: EditorView): CursorPos {
+  const selection = view.state.selection
+  // 块级节点选中（如独占一段的图片）：$head 落在节点之后，改按节点起点定位
+  const $pos = selection instanceof NodeSelection ? selection.$from : selection.$head
+  const indexPath: number[] = []
+  for (let d = 0; d < $pos.depth; d++) indexPath.push($pos.index(d))
+  // 顶层间隙（depth 0）：取其后一块的序号，文档末尾由 blockOrdinal 兜到末块
+  if ($pos.depth === 0) indexPath.push($pos.index(0))
+  const col = $pos.parent.isTextblock ? $pos.parent.textBetween(0, $pos.parentOffset).length + 1 : 1
+  return { kind: 'block', n: blockOrdinal(view.state.doc, indexPath), col }
+}
+
+/** 把可编辑侧的光标位置推给状态栏（实例尚未就位时该格先隐藏，就位后再推） */
+function pushCursorPosition(): void {
+  if (viewMode !== 'wysiwyg' && activePane === 'cm') {
+    const cm = cmView
+    if (!cm) {
+      // 源码栏重建中（CodeMirror 懒加载是异步的）：rebuildSourcePane 就位后会再推
+      setCursorPosition(null)
+      return
+    }
+    const head = cm.state.selection.main.head
+    const line = cm.state.doc.lineAt(head)
+    setCursorPosition({ kind: 'line', line: line.number, col: head - line.from + 1 })
+    return
+  }
+  if (pmView) setCursorPosition(pmCursorPosition(pmView))
+}
 
 /**
  * 创建 Milkdown 编辑器实例并挂载到 #editor。
@@ -657,12 +701,13 @@ export async function mountEditor(markdown: string): Promise<void> {
       pmView = ctx.get(editorViewCtx)
     })
     beginStreamContent(markdown)
-    return
+  } else {
+    editor = await createEditor(markdown)
+    editor.action((ctx) => {
+      pmView = ctx.get(editorViewCtx)
+    })
   }
-  editor = await createEditor(markdown)
-  editor.action((ctx) => {
-    pmView = ctx.get(editorViewCtx)
-  })
+  pushCursorPosition()
 }
 
 /** 销毁当前编辑器（关闭最后一个标签时用） */
@@ -671,6 +716,7 @@ export async function destroyEditor() {
   await editor?.destroy()
   editor = null
   pmView = null
+  setCursorPosition(null)
 }
 
 /** 重建编辑器时的可选行为（滚动保持/恢复） */
@@ -740,6 +786,7 @@ async function doReplaceEditor(markdown: string, options: ReplaceOptions) {
   pmView = nextView
   if (streaming) beginStreamContent(markdown)
   updateWordCount(markdown)
+  pushCursorPosition()
   const list = document.getElementById('outline-list')
   if (list && pmView) renderOutline(list, collectOutline(pmView.state.doc), pmView)
   // 重建后重新应用视图模式：分屏/源码下切换标签应保持该模式，源码栏内容换成新文档
@@ -918,7 +965,13 @@ async function rebuildSourcePane() {
   srcEl.textContent = ''
   const editable = viewMode === 'source' || activePane === 'cm'
   try {
-    const view = await createSourceEditor(srcEl, markdown, editable, onSourceChange)
+    const view = await createSourceEditor(
+      srcEl,
+      markdown,
+      editable,
+      onSourceChange,
+      pushCursorPosition,
+    )
     if (seq !== rebuildSeq) {
       view.destroy()
       return
@@ -926,6 +979,8 @@ async function rebuildSourcePane() {
     cmView = view
     cmEditable = editable
     view.scrollDOM.scrollTop = scrollTop
+    // 源码栏刚就位：模式切换时推过的位置因实例未建好被隐藏，这里补上
+    pushCursorPosition()
     // huge-doc 分屏：源码栏从 AX 树摘除——WebKit 对「双大 contenteditable」
     // 的 AXTitleUIElement 解析在 30 万字符级超时（mac 补充验证判别矩阵：
     // 纯 WYSIWYG 3.6s 可用、分屏 8s 必超时、c-v 剪枝无效），分屏下 PM 侧

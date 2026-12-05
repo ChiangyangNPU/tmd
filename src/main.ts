@@ -37,6 +37,7 @@ import {
   updateTitle,
   markDirty,
   syncDirtyWith,
+  onTitleChanged,
 } from './tabs'
 import {
   openDocument,
@@ -132,6 +133,7 @@ import {
 import { installErrorReport } from './error-report'
 import { installStaticPartials } from './templates'
 import { mountIcons } from './icons'
+import { initStatusBar } from './statusbar'
 
 // ---------------------------------------------------------------------------
 // 应用常量
@@ -457,6 +459,8 @@ async function boot() {
     await restoreFileTheme((name) => showToast(t('settings.themeFileMissing', { name })))
     // 源码模式行号开关：恢复持久化状态（body class，CSS 层控制）
     applySourceLineNumbers()
+    // 底部状态栏：应用显示开关，并订阅标签状态变化（编码 / 换行 / 保存状态）
+    initStatusBar(activeTab, onTitleChanged)
     // 拼写检查开关：恢复持久化状态（#panes 容器 spellcheck 属性，可编辑根经继承获得）
     applySpellcheck()
     // 排版设置：恢复持久化配置（CSS 变量层，不触碰编辑器实例）

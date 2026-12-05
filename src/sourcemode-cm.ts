@@ -97,6 +97,7 @@ const sourceHighlightStyle = HighlightStyle.define([
  * @param markdown - markdown 全文
  * @param editable - 是否可编辑（分屏的只读跟随侧传 false：文本仍可选中复制，但不能输入）
  * @param onDocChange - 文档变更回调（分屏时用于把改动同步给另一侧）
+ * @param onCursorChange - 选区变化回调（状态栏的行 / 列显示；文档变化时选区也可能移动，一并通知）
  * @returns CodeMirror 视图实例
  */
 export function createSourceEditor(
@@ -104,6 +105,7 @@ export function createSourceEditor(
   markdown: string,
   editable = true,
   onDocChange?: (markdown: string) => void,
+  onCursorChange?: () => void,
 ): CMView {
   // AX 显式标注:CM6 已带 role=textbox;补 multiline 与 label,避免 WebKit
   // 对大 contenteditable 做 AXTitleUIElement 自动推导(mac 分屏 AX 超时相关)
@@ -114,10 +116,11 @@ export function createSourceEditor(
       cmMarkdown({ extensions: [wikilinkExtension] }),
       syntaxHighlighting(sourceHighlightStyle),
       editable ? [] : CMView.editable.of(false),
-      onDocChange
+      onDocChange || onCursorChange
         ? CMView.updateListener.of((update) => {
             // 程序化替换（同步跟随）也会触发 docChanged，由调用方按同步标志过滤
-            if (update.docChanged) onDocChange(update.state.doc.toString())
+            if (update.docChanged) onDocChange?.(update.state.doc.toString())
+            if (update.docChanged || update.selectionSet) onCursorChange?.()
           })
         : [],
     ],
