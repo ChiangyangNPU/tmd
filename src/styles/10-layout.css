@@ -462,6 +462,13 @@ html.no-status-bar .status-bar {
   background: var(--error-fg);
 }
 
+/* 从未保存到文件的新文档（标签无路径）：空心圆点——与「已保存」同为弱化色，
+   但不冒充已落盘（内容只在编辑器 / 恢复副本里） */
+.status-save.is-untitled::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
 /* ---------------- 视图容器：所见即所得 / 源码 / 左右分屏 ---------------- */
 
 /* 横向容器：左边所见即所得（.page-scroll 自己滚），右边源码（CodeMirror 自己滚） */

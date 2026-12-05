@@ -53,6 +53,7 @@
     "saving": "儲存中…",
     "saved": "已儲存 {time}",
     "savedClean": "已儲存",
+    "notOnDisk": "未儲存到檔案",
     "saveFailed": "儲存失敗"
   },
   "outline": {

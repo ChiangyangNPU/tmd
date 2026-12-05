@@ -212,6 +212,15 @@ describe('formatSaveState / saveStateClass（保存状态文案与样式类）',
     )
     expect(saveStateClass(false, { saving: false, failed: false })).toBe('is-saved')
   })
+
+  it('从未落盘的新文档（标签无路径）：内容与基准一致也不算已保存', () => {
+    const clean = { saving: false, failed: false }
+    expect(formatSaveState(false, clean, false)).toBe('未保存到文件')
+    expect(saveStateClass(false, clean, false)).toBe('is-untitled')
+    // 有改动时仍按「未保存」提示：脏标记优先于是否落过盘
+    expect(formatSaveState(true, clean, false)).toBe('未保存')
+    expect(saveStateClass(true, clean, false)).toBe('is-dirty')
+  })
 })
 
 describe('状态栏 DOM 写入', () => {
@@ -223,10 +232,21 @@ describe('状态栏 DOM 写入', () => {
   })
 
   it('切换标签后随订阅回调重绘；无标签时保存状态整格隐藏', () => {
-    tab = { ...makeTab(false), encoding: 'utf-16le', bom: true, lineEnding: 'crlf' }
+    tab = {
+      ...makeTab(false),
+      path: '/tmp/a.md',
+      encoding: 'utf-16le',
+      bom: true,
+      lineEnding: 'crlf',
+    }
     refreshStatusBar()
     expect(text('status-meta')).toBe('UTF-16LE BOM · CRLF')
     expect(text('status-save')).toBe('已保存')
+    // 没有路径的新标签：内容与基准一致，但磁盘上没有它
+    tab = makeTab(false)
+    refreshStatusBar()
+    expect(text('status-save')).toBe('未保存到文件')
+    expect(els.get('status-save')?.className).toBe('status-item status-save is-untitled')
     tab = undefined
     refreshStatusBar()
     expect(hidden('status-meta')).toBe(true)
@@ -270,7 +290,8 @@ describe('保存状态提示的状态机', () => {
 
   it('保存成功：文档变干净后显示「已保存 时刻」', () => {
     noteSaveStart('tab-1')
-    tab = makeTab(false)
+    // 另存为 / 保存后标签带上路径
+    tab = { ...makeTab(false), path: '/tmp/a.md' }
     noteSaveEnd('tab-1', 'saved')
     const d = new Date()
     const clock = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -285,7 +306,7 @@ describe('保存状态提示的状态机', () => {
     expect(els.get('status-save')?.className).toBe('status-item status-save is-failed')
     noteSaveStart('tab-1')
     expect(text('status-save')).toBe('未保存')
-    tab = makeTab(false)
+    tab = { ...makeTab(false), path: '/tmp/a.md' }
     noteSaveEnd('tab-1', 'saved')
     expect(text('status-save')).toMatch(/^已保存 \d{2}:\d{2}$/)
   })

@@ -133,28 +133,39 @@ export function blockOrdinal(node: BlockNode, indexPath: number[]): number {
 /** 保存流程的一次结果：取消（另存为对话框被关掉）不提示失败，回到按脏状态显示 */
 export type SaveOutcome = 'saved' | 'failed' | 'cancelled'
 
-/** 保存状态文案（纯函数） */
+/**
+ * 保存状态文案（纯函数）。
+ * @param onDisk - 文档是否已落过盘（标签带路径）。从未保存到文件的新文档即使内容与基准一致
+ *   （刚新建、或改动全部撤销），磁盘上也没有它，不能显示「已保存」
+ */
 export function formatSaveState(
   dirty: boolean,
   state: { saving: boolean; failed: boolean; savedAt?: number },
+  onDisk = true,
 ): string {
   if (state.saving) return t('status.saving')
   if (state.failed) return t('status.saveFailed')
   if (dirty) return t('status.unsaved')
+  if (!onDisk) return t('status.notOnDisk')
   // 干净文档：本会话保存过带时刻；刚从磁盘打开、未改动过的同样在磁盘上，只显示「已保存」
   return state.savedAt != null
     ? t('status.saved', { time: formatClock(state.savedAt) })
     : t('status.savedClean')
 }
 
-/** 保存状态对应的样式类（圆点颜色：保存中弱化 / 失败错误色 / 未保存强调色 / 已保存弱化） */
+/**
+ * 保存状态对应的样式类（圆点：保存中 / 未保存 = 强调色，失败 = 错误色，已保存 = 弱化实心，
+ * 未落盘 = 弱化空心）
+ */
 export function saveStateClass(
   dirty: boolean,
   state: { saving: boolean; failed: boolean },
+  onDisk = true,
 ): string {
   if (state.saving) return 'is-saving'
   if (state.failed) return 'is-failed'
-  return dirty ? 'is-dirty' : 'is-saved'
+  if (dirty) return 'is-dirty'
+  return onDisk ? 'is-saved' : 'is-untitled'
 }
 
 function formatClock(ts: number): string {
@@ -214,9 +225,11 @@ export function refreshStatusBar(): void {
     saving: savingHintVisible && savingTabs.has(tab.id),
     failed: failedTabs.has(tab.id),
   }
+  // 标签带路径 = 写过磁盘（打开的文件 / 保存或另存为过）；恢复副本与新标签都没有
+  const onDisk = !!tab.path
   save.hidden = false
-  save.textContent = formatSaveState(tab.dirty, { ...state, savedAt: savedAt.get(tab.id) })
-  save.className = `status-item status-save ${saveStateClass(tab.dirty, state)}`
+  save.textContent = formatSaveState(tab.dirty, { ...state, savedAt: savedAt.get(tab.id) }, onDisk)
+  save.className = `status-item status-save ${saveStateClass(tab.dirty, state, onDisk)}`
 }
 
 /**

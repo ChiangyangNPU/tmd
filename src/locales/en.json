@@ -53,6 +53,7 @@
     "saving": "Saving…",
     "saved": "Saved {time}",
     "savedClean": "Saved",
+    "notOnDisk": "Not saved to a file",
     "saveFailed": "Save failed"
   },
   "outline": {
