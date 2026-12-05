@@ -3,10 +3,8 @@
     "title": "TMD"
   },
   "toolbar": {
-    "outline": "大綱",
-    "outlineTitle": "大綱面板",
-    "files": "檔案欄",
-    "filesTitle": "檔案樹 / 最近檔案",
+    "sidebar": "側邊欄",
+    "sidebarTitle": "顯示 / 隱藏側邊欄",
     "sourceMode": "原始碼",
     "sourceModeOn": "編輯",
     "sourceModeTitle": "切換 原始碼 / 所見即所得 模式 (Cmd/Ctrl+E)",
@@ -42,7 +40,10 @@
     "outline": "大綱",
     "files": "檔案",
     "recent": "最近開啟",
-    "folder": "資料夾"
+    "folder": "資料夾",
+    "tabs": "側邊欄面板",
+    "relations": "關聯",
+    "ai": "AI"
   },
   "outline": {
     "empty": "尚無標題"

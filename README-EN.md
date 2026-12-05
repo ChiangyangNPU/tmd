@@ -44,6 +44,7 @@ Grab an installer from [GitHub Releases](https://github.com/ChiangyangNPU/tmd/re
 * Source mode (CodeMirror 6 full-document editing with built-in search panel)
 * Find & replace (decorator-based highlighting in WYSIWYG mode, replace current / replace all)
 * Outline panel (headings level 1-3, click to jump) and TOC block (GitHub-style anchors)
+* Sidebar: one toolbar toggle; a tab strip inside the container switches between Outline / Files / Graph (local graph) / AI chat, and reopening returns to the last tab
 * Table editing: floating toolbar on cursor entry (row/column add-remove, per-column alignment), drag-to-resize columns
 * Quick switch panel (Ctrl/Cmd+P): fuzzy-search open tabs, all expanded folders and recent files, Enter to open; Chinese-named files support **pinyin-initial matching** (e.g. `xmsm` → 项目说明.md; the dictionary lazy-loads on first panel open, zero overhead for pure-Latin workspaces)
 * **Command palette** (Ctrl/Cmd+Shift+A, remappable): fuzzy-search and run every menu action (file / export / version history / settings), formatting commands and view toggles (source / split / autosave) — commands share the exact same handlers as the menus, searchable by Chinese and English keywords

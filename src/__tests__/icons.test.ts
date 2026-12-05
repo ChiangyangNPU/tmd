@@ -27,8 +27,7 @@ describe('iconSvg 图标标记', () => {
 
   it('每个图标都有图形节点，且不含脚本类标签', () => {
     for (const name of [
-      'outline',
-      'folder',
+      'sidebar',
       'pencil',
       'columns',
       'code',

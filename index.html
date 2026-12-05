@@ -17,21 +17,14 @@
          data-i18n-aria-label / data-i18n-title -->
     <header class="toolbar">
       <div class="toolbar-left">
+        <!-- 侧边栏开关：显示 / 隐藏；收起后再展开回到上次的标签页（标签条在侧边栏内） -->
         <button
-          id="sidebar-outline-btn"
+          id="sidebar-toggle-btn"
           class="icon-btn"
           aria-pressed="false"
-          data-icon="outline"
-          data-i18n-title="toolbar.outlineTitle"
-          data-i18n-aria-label="toolbar.outline"
-        ></button>
-        <button
-          id="sidebar-files-btn"
-          class="icon-btn"
-          aria-pressed="false"
-          data-icon="folder"
-          data-i18n-title="toolbar.filesTitle"
-          data-i18n-aria-label="toolbar.files"
+          data-icon="sidebar"
+          data-i18n-title="toolbar.sidebarTitle"
+          data-i18n-aria-label="toolbar.sidebar"
         ></button>
       </div>
       <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
@@ -131,18 +124,64 @@
 
     <div class="workbench">
       <aside id="sidebar" class="sidebar" hidden>
-        <div id="outline-panel" class="sidebar-panel" hidden>
-          <div class="sidebar-title" data-i18n="sidebar.outline">大纲</div>
+        <!-- 侧边栏标签条：四个互斥面板（大纲 / 文件 / 关系 / AI 问答）的切换入口。
+             aria-selected 与工具栏开关的 aria-pressed 由 main.ts 的 syncSidebarState 同步；
+             AI 标签仅桌面环境显示（浏览器下由 main.ts 隐藏）。
+             外层 wrap 负责吸顶（列表过长时标签条不随内容滚走），内层是分段控件 -->
+        <div class="sidebar-tabs-wrap">
+          <div class="sidebar-tabs" role="tablist" data-i18n-aria-label="sidebar.tabs">
+            <button
+              type="button"
+              class="sidebar-tab"
+              role="tab"
+              data-sidebar-tab="outline"
+              aria-selected="false"
+              data-i18n="sidebar.outline"
+            >
+              大纲
+            </button>
+            <button
+              type="button"
+              class="sidebar-tab"
+              role="tab"
+              data-sidebar-tab="files"
+              aria-selected="false"
+              data-i18n="sidebar.files"
+            >
+              文件
+            </button>
+            <button
+              type="button"
+              class="sidebar-tab"
+              role="tab"
+              data-sidebar-tab="relations"
+              aria-selected="false"
+              data-i18n="sidebar.relations"
+            >
+              关系
+            </button>
+            <button
+              type="button"
+              class="sidebar-tab"
+              role="tab"
+              data-sidebar-tab="ai"
+              aria-selected="false"
+              data-i18n="sidebar.ai"
+            >
+              AI
+            </button>
+          </div>
+        </div>
+        <div id="outline-panel" class="sidebar-panel" role="tabpanel" hidden>
           <div id="outline-list" class="outline-list"></div>
         </div>
-        <div id="files-panel" class="sidebar-panel" hidden>
-          <div class="sidebar-title">
-            <span data-i18n="sidebar.files">文件</span>
+        <div id="files-panel" class="sidebar-panel" role="tabpanel" hidden>
+          <div class="sidebar-actions">
             <button
               id="open-folder-btn"
               class="tool-btn small"
               data-i18n="toolbar.newFolder"
-              title="打开文件夹"
+              data-i18n-title="menu.openFolder"
             >
               ＋文件夹
             </button>
@@ -176,18 +215,7 @@
           </div>
           <div id="folder-tree" class="file-list"></div>
         </div>
-        <div id="relations-panel" class="sidebar-panel" hidden>
-          <div class="sidebar-title">
-            <span data-i18n="localGraph.title">局部图谱</span>
-            <button
-              id="localgraph-close-btn"
-              type="button"
-              class="panel-close"
-              data-icon="close"
-              data-i18n-title="common.close"
-              data-i18n-aria-label="common.close"
-            ></button>
-          </div>
+        <div id="relations-panel" class="sidebar-panel" role="tabpanel" hidden>
           <div class="localgraph-depth-row">
             <span data-i18n="localGraph.depth">层数</span>
             <button type="button" class="localgraph-depth-btn active" data-depth="1">1</button>

@@ -445,11 +445,8 @@ export function wireLocalGraph(): void {
   for (const btn of panel.querySelectorAll<HTMLButtonElement>('[data-depth]')) {
     btn.classList.toggle('active', Number(btn.dataset.depth) === depth)
   }
-
-  // 面板头部 ✕ 为显式出口（关闭时整个侧边栏一并收起）
-  document
-    .getElementById('localgraph-close-btn')
-    ?.addEventListener('click', () => closeLocalGraph())
+  // 收起面板统一走侧边栏开关与标签条（main.ts toggleSidebar 离开本标签时调用
+  // closeLocalGraph 停止模拟），面板头部不再放关闭按钮
 
   // 画布交互：悬停放大节点 / 点击跳转（命中测试与绘制共用自动适配变换）
   const hit = (e: MouseEvent): MiniNode | null => {

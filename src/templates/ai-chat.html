@@ -1,24 +1,16 @@
-<div id="ai-panel" class="sidebar-panel ai-chat-panel" hidden>
+<div id="ai-panel" class="sidebar-panel ai-chat-panel" role="tabpanel" hidden>
+  <!-- 面板名由侧边栏标签条承担，这里只留动作（收起侧边栏走工具栏开关） -->
   <div class="sidebar-title">
-    <span data-i18n="ai.chat.title">AI 问答</span>
     <span class="sidebar-title-actions">
       <button
         id="ai-chat-clear-btn"
         type="button"
-        class="panel-close ai-chat-title-btn"
+        class="panel-close"
         data-i18n="ai.chat.clear"
         data-i18n-title="ai.chat.clear"
       >
         清空
       </button>
-      <button
-        id="ai-chat-close-btn"
-        type="button"
-        class="panel-close"
-        data-icon="close"
-        data-i18n-title="common.close"
-        data-i18n-aria-label="common.close"
-      ></button>
     </span>
   </div>
   <div id="ai-chat-hint" class="ai-chat-hint" hidden></div>

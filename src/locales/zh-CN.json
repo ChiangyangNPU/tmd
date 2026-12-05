@@ -3,10 +3,8 @@
     "title": "TMD"
   },
   "toolbar": {
-    "outline": "大纲",
-    "outlineTitle": "大纲面板",
-    "files": "文件栏",
-    "filesTitle": "文件树 / 最近文件",
+    "sidebar": "侧边栏",
+    "sidebarTitle": "显示 / 隐藏侧边栏",
     "sourceMode": "源码",
     "sourceModeOn": "编辑",
     "sourceModeTitle": "切换 源码 / 所见即所得 模式 (Cmd/Ctrl+E)",
@@ -42,7 +40,10 @@
     "outline": "大纲",
     "files": "文件",
     "recent": "最近打开",
-    "folder": "文件夹"
+    "folder": "文件夹",
+    "tabs": "侧边栏面板",
+    "relations": "关系",
+    "ai": "AI"
   },
   "outline": {
     "empty": "暂无标题"

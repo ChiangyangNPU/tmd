@@ -3,10 +3,8 @@
     "title": "TMD"
   },
   "toolbar": {
-    "outline": "Outline",
-    "outlineTitle": "Outline panel",
-    "files": "File Bar",
-    "filesTitle": "File tree / Recent files",
+    "sidebar": "Sidebar",
+    "sidebarTitle": "Show / hide sidebar",
     "sourceMode": "Source",
     "sourceModeOn": "Edit",
     "sourceModeTitle": "Toggle source / WYSIWYG mode (Cmd/Ctrl+E)",
@@ -42,7 +40,10 @@
     "outline": "Outline",
     "files": "Files",
     "recent": "Recent",
-    "folder": "Folder"
+    "folder": "Folder",
+    "tabs": "Sidebar panels",
+    "relations": "Links",
+    "ai": "AI"
   },
   "outline": {
     "empty": "No headings"

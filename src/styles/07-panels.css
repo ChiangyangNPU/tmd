@@ -719,59 +719,43 @@
   background: var(--bg-hover);
 }
 
-/* AI 问答面板（侧边栏）：占满侧边栏高度（workbench 为定高 flex，aside 被
-   stretch 拉伸），消息区内滚、输入区常驻底部，面板自身不参与侧边栏滚动 */
+/* AI 问答面板（侧边栏标签页之一）：显示时侧边栏为纵向 flex（10-layout.css），
+   本面板吃掉标签条以下的剩余高度——消息区内滚、输入区常驻底部，面板自身不参与
+   侧边栏滚动 */
 .ai-chat-panel {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: 100%;
+  flex: 1 1 auto;
   box-sizing: border-box;
   min-height: 0;
 }
 
 /* display:flex 会覆盖 hidden 属性的 UA 样式，必须显式关闭：否则侧边栏展开
-   大纲 / 文件 / 关系面板时，带 hidden 的问答面板会一并渲染在下方（它独占
-   侧边栏时的 height:100% 还会把侧边栏撑出滚动条） */
+   大纲 / 文件 / 关系面板时，带 hidden 的问答面板会一并渲染在下方 */
 .ai-chat-panel[hidden] {
   display: none;
 }
 
+/* 面板动作行：靠右（面板名由侧边栏标签条承担） */
 .sidebar-title-actions {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
 }
 
-/* 标题行的「清空」「×」按钮：统一为文件侧边栏根行「＋文 / ＋夹」「×」的弱化视觉
-   ——无边框、透明底、弱化字色，悬停转强调色（不铺底色） */
+/* 「清空」文字按钮：弱化视觉——无边框、透明底、弱化字色，悬停转强调色（不铺底色），
+   与文件面板根行的行内按钮一致；字号与「＋夹」一致 */
 .ai-chat-panel .panel-close {
   min-width: 0;
-  padding: 0 3px;
+  padding: 0 4px;
   border: 0;
   border-radius: 3px;
   background: transparent;
   color: var(--muted);
-  line-height: 1;
-}
-
-/* 「清空」为文字按钮：字号与「＋夹」一致，需保留可读文字宽度 */
-.ai-chat-title-btn {
-  width: auto;
-  padding: 0 4px;
   font-size: 11px;
-}
-
-/* 关闭图标与「清空」等高：小一号的无边框图标按钮 */
-.ai-chat-panel .panel-close:not(.ai-chat-title-btn) {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-}
-
-.ai-chat-panel .panel-close:not(.ai-chat-title-btn) svg {
-  width: 12px;
-  height: 12px;
+  line-height: 1;
 }
 
 .ai-chat-panel .panel-close:hover {

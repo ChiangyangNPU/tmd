@@ -219,45 +219,114 @@ function toggleSplitView() {
   setViewMode(getViewMode() === 'split' ? 'wysiwyg' : 'split')
 }
 
-/** 切换侧边栏面板（大纲 / 文件 / 关系 / AI 问答四选一，互斥展开收起） */
-function toggleSidebar(which: 'outline' | 'files' | 'relations' | 'ai') {
-  const sidebar = document.getElementById('sidebar')
-  const outlinePanel = document.getElementById('outline-panel')
-  const filesPanel = document.getElementById('files-panel')
-  const relationsPanel = document.getElementById('relations-panel')
-  const aiPanel = document.getElementById('ai-panel')
-  if (!sidebar || !outlinePanel || !filesPanel || !relationsPanel || !aiPanel) return
+/** 侧边栏标签页：四个互斥面板由侧边栏内的标签条切换 */
+type SidebarTab = 'outline' | 'files' | 'relations' | 'ai'
 
-  const panels: Record<string, HTMLElement> = {
-    outline: outlinePanel,
-    files: filesPanel,
-    relations: relationsPanel,
-    ai: aiPanel,
+/** 侧边栏标签页 → 面板 DOM id */
+const SIDEBAR_PANEL_IDS: Record<SidebarTab, string> = {
+  outline: 'outline-panel',
+  files: 'files-panel',
+  relations: 'relations-panel',
+  ai: 'ai-panel',
+}
+
+/** 上次显示的标签页：工具栏开关不带目标时回到这里（不持久化，启动默认大纲） */
+let lastSidebarTab: SidebarTab = 'outline'
+
+/** 当前显示的侧边栏标签页；侧边栏收起时为 null */
+function activeSidebarTab(): SidebarTab | null {
+  if (document.getElementById('sidebar')?.hidden) return null
+  for (const [tab, id] of Object.entries(SIDEBAR_PANEL_IDS)) {
+    if (!document.getElementById(id)?.hidden) return tab as SidebarTab
   }
-  let target: HTMLElement | null = null
-  for (const [name, panel] of Object.entries(panels)) {
-    if (name === which) {
-      panel.hidden = !panel.hidden
-      if (!panel.hidden) target = panel
-    } else {
-      panel.hidden = true
-    }
+  return null
+}
+
+/**
+ * 切换侧边栏。
+ * - 不带参数（工具栏开关）：收起 ↔ 展开到上次的标签页
+ * - 带参数（⋯ 菜单 / 快捷键 / 命令面板）：该标签页已显示则收起，否则切换过去
+ *
+ * 此前四个面板各有入口（顶栏两个按钮 + ⋯ 菜单），且各自直接改 hidden，
+ * 按钮状态与侧边栏实际显示容易对不上；现在显示状态只在这里改，经
+ * syncSidebarState 同步到工具栏开关与标签条
+ */
+function toggleSidebar(which?: SidebarTab) {
+  if (activeSidebarTab() === (which ?? lastSidebarTab)) closeSidebar()
+  else showSidebarTab(which ?? lastSidebarTab)
+}
+
+/** 展开侧边栏并显示指定标签页 */
+function showSidebarTab(tab: SidebarTab) {
+  const previous = activeSidebarTab()
+  // 离开局部图谱时停止力导向模拟。closeLocalGraph 会连带收起侧边栏，
+  // 所以先调它，再由下面的逻辑重设显示状态
+  if (previous === 'relations' && tab !== 'relations') closeLocalGraph()
+  for (const [name, id] of Object.entries(SIDEBAR_PANEL_IDS)) {
+    const panel = document.getElementById(id)
+    if (panel) panel.hidden = name !== tab
   }
-  sidebar.hidden = !target
-  // 工具栏「大纲 / 文件栏」按钮反射对应面板的开关状态（aria-pressed，样式见
-  // 05-platform.css）：原先按钮开与关外观相同，只能靠看侧边栏判断
-  document
-    .getElementById('sidebar-outline-btn')
-    ?.setAttribute('aria-pressed', String(!outlinePanel.hidden))
-  document
-    .getElementById('sidebar-files-btn')
-    ?.setAttribute('aria-pressed', String(!filesPanel.hidden))
+  const sidebar = document.getElementById('sidebar')
+  if (sidebar) sidebar.hidden = false
+  lastSidebarTab = tab
+  syncSidebarState()
   // 展开大纲时立即刷新一次：大纲改为低优拍点刷新后，展开瞬间可能带着
   // 上一次收起以来的陈旧内容
-  if (which === 'outline' && target) refreshOutline()
-  if (which === 'relations' && target) void refreshLocalGraph()
+  if (tab === 'outline') refreshOutline()
+  if (tab === 'relations') void refreshLocalGraph()
   // 展开问答面板时聚焦输入框，直接可输入
-  if (which === 'ai' && target) focusAiChatInput()
+  if (tab === 'ai') focusAiChatInput()
+}
+
+/** 收起侧边栏（上次显示的标签页保持不变） */
+function closeSidebar() {
+  if (activeSidebarTab() === 'relations') {
+    closeLocalGraph()
+  } else {
+    const sidebar = document.getElementById('sidebar')
+    if (sidebar) sidebar.hidden = true
+  }
+  syncSidebarState()
+}
+
+/**
+ * 把侧边栏的显示状态同步到工具栏开关（aria-pressed）与标签条
+ * （aria-selected + 漫游 tabindex：只有选中项在 Tab 序列里，方向键在标签间移动）
+ */
+function syncSidebarState() {
+  const current = activeSidebarTab()
+  document
+    .getElementById('sidebar-toggle-btn')
+    ?.setAttribute('aria-pressed', String(current !== null))
+  document.querySelectorAll<HTMLButtonElement>('[data-sidebar-tab]').forEach((tab) => {
+    const active = tab.dataset.sidebarTab === current
+    tab.setAttribute('aria-selected', String(active))
+    tab.tabIndex = active ? 0 : -1
+  })
+}
+
+/** 标签条事件：点击切换；← → 在可见标签间移动并切换（tablist 的键盘约定） */
+function wireSidebarTabs() {
+  const tablist = document.querySelector<HTMLElement>('.sidebar-tabs')
+  if (!tablist) return
+  tablist.addEventListener('click', (e) => {
+    const tab = (e.target as Element).closest<HTMLButtonElement>('[data-sidebar-tab]')
+    if (tab?.dataset.sidebarTab) showSidebarTab(tab.dataset.sidebarTab as SidebarTab)
+  })
+  tablist.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[data-sidebar-tab]')].filter(
+      (btn) => !btn.hidden,
+    )
+    const idx = tabs.findIndex((btn) => btn.getAttribute('aria-selected') === 'true')
+    if (idx < 0 || tabs.length < 2) return
+    e.preventDefault()
+    // 循环移动：← 从第一个回到最后一个
+    const step = e.key === 'ArrowRight' ? 1 : tabs.length - 1
+    const next = tabs[(idx + step) % tabs.length]
+    showSidebarTab(next.dataset.sidebarTab as SidebarTab)
+    next.focus()
+  })
 }
 
 /** 按当前文档重建大纲（面板不可见时跳过；编辑期间由低优拍点驱动） */
@@ -454,12 +523,9 @@ async function boot() {
     if (outlineList && view) renderOutline(outlineList, collectOutline(view.state.doc), view)
 
     // 工具栏
-    document
-      .getElementById('sidebar-files-btn')
-      ?.addEventListener('click', () => toggleSidebar('files'))
-    document
-      .getElementById('sidebar-outline-btn')
-      ?.addEventListener('click', () => toggleSidebar('outline'))
+    document.getElementById('sidebar-toggle-btn')?.addEventListener('click', () => toggleSidebar())
+    wireSidebarTabs()
+    syncSidebarState()
     // 视图切换分段控件（编辑 / 分屏 / 源码）：三态互斥，点已按下的段不回退——
     // 回退点另一段即可；快捷键 ⌘E / ⌘⇧E 仍是开关语义
     document
@@ -536,7 +602,7 @@ async function boot() {
       closeMoreMenu()
     })
     // 浏览器环境没有离屏渲染能力，隐藏这三项（HTML / PDF 导出仍可用）；
-    // AI 问答依赖壳层网络与 Key 隔离，浏览器下一并隐藏
+    // AI 问答依赖壳层网络与 Key 隔离，浏览器下连同侧边栏的 AI 标签一并隐藏
     if (!native) {
       for (const id of [
         'menu-export-word-btn',
@@ -547,6 +613,8 @@ async function boot() {
         const btn = document.getElementById(id)
         if (btn) btn.hidden = true
       }
+      const aiTab = document.querySelector<HTMLButtonElement>('[data-sidebar-tab="ai"]')
+      if (aiTab) aiTab.hidden = true
     }
     document.getElementById('menu-insert-toc-btn')?.addEventListener('click', () => {
       const view = getPmView()
@@ -671,7 +739,10 @@ async function boot() {
         closeSearch()
         closeBacklinks()
         closeGraph()
-        closeLocalGraph()
+        // Esc 只收起「局部图谱」标签（与快捷键开关同义）。此前这里无条件调
+        // closeLocalGraph，而它会连带隐藏整个侧边栏——大纲 / 文件开着时按 Esc
+        // 也会被收起（局部图谱面板加入前 Esc 并不关侧边栏，属附带回归）
+        if (activeSidebarTab() === 'relations') closeSidebar()
         // AI 气泡：Esc 收起并中止在途请求（内部已处理按键，这里兜底统一入口）
         closeAiBubble()
         // 焦点在编辑器里时也能用 Esc 收起查找栏（关闭后焦点归还编辑器）

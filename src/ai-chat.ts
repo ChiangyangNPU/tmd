@@ -433,11 +433,7 @@ export function wireAiChat(deps: { getDocument: () => { name: string; content: s
   el('ai-chat-send-btn')?.addEventListener('click', () => void sendMessage())
   el('ai-chat-stop-btn')?.addEventListener('click', stopStreaming)
   el('ai-chat-clear-btn')?.addEventListener('click', clearConversation)
-  // 面板头部 ✕ 为显式出口（与局部图谱一致：关闭时整个侧边栏一并收起）
-  el('ai-chat-close-btn')?.addEventListener('click', () => {
-    el('ai-panel')?.setAttribute('hidden', '')
-    el('sidebar')?.setAttribute('hidden', '')
-  })
+  // 收起面板统一走侧边栏开关与标签条（main.ts toggleSidebar），面板头部不再放关闭按钮
 
   window.addEventListener('tmd:ai-config-changed', () => void refreshChatConfig())
   void refreshChatConfig()

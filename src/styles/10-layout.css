@@ -21,8 +21,76 @@
   background: var(--pre-bg);
 }
 
+/* AI 问答面板显示时，侧边栏改为纵向 flex：标签条固定在上，面板吃掉剩余高度
+   （消息区内滚、输入区常驻底部，见 07-panels.css 的 .ai-chat-panel）；
+   其余面板保持普通文档流，内容过长由侧边栏整体滚动 */
+.sidebar:has(.ai-chat-panel:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 侧边栏标签条的吸顶层：大纲 / 文件列表过长时标签条不随内容滚走。
+   底色铺满整行，滚动经过的内容不会从两侧露出 */
+.sidebar-tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  padding: 10px 12px 2px;
+  background: var(--pre-bg);
+}
+
+/* 标签条本体：与顶栏视图切换同一款分段控件 */
+.sidebar-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+
+.sidebar-tab {
+  flex: 1;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sidebar-tab:hover {
+  color: var(--fg);
+}
+
+.sidebar-tab[aria-selected='true'] {
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+/* display 会覆盖 hidden 属性的 UA 样式（浏览器模式下隐藏 AI 标签） */
+.sidebar-tab[hidden] {
+  display: none;
+}
+
+.sidebar-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .sidebar-panel {
-  padding: 12px;
+  padding: 10px 12px 12px;
+}
+
+/* 面板顶部的动作行（文件面板的「＋文件夹」）：靠右。面板名由标签条承担 */
+.sidebar-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 /* 侧边栏分隔条：拖拽调整侧边栏宽度。默认随侧边栏隐藏，侧边栏可见时显示；
