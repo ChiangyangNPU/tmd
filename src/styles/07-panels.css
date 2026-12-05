@@ -713,6 +713,13 @@
   min-height: 0;
 }
 
+/* display:flex 会覆盖 hidden 属性的 UA 样式，必须显式关闭：否则侧边栏展开
+   大纲 / 文件 / 关系面板时，带 hidden 的问答面板会一并渲染在下方（它独占
+   侧边栏时的 height:100% 还会把侧边栏撑出滚动条） */
+.ai-chat-panel[hidden] {
+  display: none;
+}
+
 .sidebar-title-actions {
   display: flex;
   align-items: center;
@@ -816,7 +823,9 @@
 }
 
 .ai-chat-error {
-  color: var(--danger, #d33);
+  /* 错误文案走设计令牌：此前引用的 --danger 并未定义，实际落到写死的 #d33，
+     深色模式下对比度不足（--error-fg 深浅两套主题均达标） */
+  color: var(--error-fg);
   font-size: 11px;
 }
 

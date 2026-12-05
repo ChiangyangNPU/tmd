@@ -198,6 +198,14 @@ function toggleSidebar(which: 'outline' | 'files' | 'relations' | 'ai') {
     }
   }
   sidebar.hidden = !target
+  // 工具栏「大纲 / 文件栏」按钮反射对应面板的开关状态（aria-pressed，样式见
+  // 05-platform.css）：原先按钮开与关外观相同，只能靠看侧边栏判断
+  document
+    .getElementById('sidebar-outline-btn')
+    ?.setAttribute('aria-pressed', String(!outlinePanel.hidden))
+  document
+    .getElementById('sidebar-files-btn')
+    ?.setAttribute('aria-pressed', String(!filesPanel.hidden))
   // 展开大纲时立即刷新一次：大纲改为低优拍点刷新后，展开瞬间可能带着
   // 上一次收起以来的陈旧内容
   if (which === 'outline' && target) refreshOutline()

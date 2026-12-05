@@ -11,14 +11,15 @@
     <!-- 单行顶栏（Mac/Windows 同构）：
          Mac 走 hiddenInset（红绿灯浮在左侧），功能按钮组靠右；
          Windows/Linux 走 hidden（自绘窗口按钮独占右缘），功能按钮组靠左且顺序反转；
-         整行是拖拽区，文件名绝对居中 -->
+         整行是拖拽区，文件名占满两组控件之间的剩余宽度（文字居中，过长省略） -->
     <header class="toolbar">
-      <span id="win-title" class="win-title"></span>
+      <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
       <div class="toolbar-left">
         <span id="word-count" class="word-count">0 字</span>
         <button
           id="sidebar-outline-btn"
           class="tool-btn"
+          aria-pressed="false"
           data-i18n="toolbar.outline"
           data-i18n-title="toolbar.outlineTitle"
         >
@@ -27,6 +28,7 @@
         <button
           id="sidebar-files-btn"
           class="tool-btn"
+          aria-pressed="false"
           data-i18n="toolbar.files"
           data-i18n-title="toolbar.filesTitle"
         >
@@ -35,6 +37,7 @@
         <button
           id="source-mode-btn"
           class="tool-btn"
+          aria-pressed="false"
           data-i18n="toolbar.sourceMode"
           data-i18n-title="toolbar.sourceModeTitle"
         >

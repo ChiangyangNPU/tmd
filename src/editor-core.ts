@@ -966,11 +966,12 @@ function applyEditableState() {
   pmView?.setProps({ editable: () => pmEditable })
 }
 
-/** 同步工具栏「源码模式」按钮文案 */
+/** 同步工具栏「源码模式」按钮文案与开启态（aria-pressed 仅纯源码模式置真，分屏不算） */
 function updateSourceModeButton() {
   const btn = document.getElementById('source-mode-btn')
   if (btn) {
     btn.textContent = viewMode === 'source' ? t('toolbar.sourceModeOn') : t('toolbar.sourceMode')
+    btn.setAttribute('aria-pressed', String(viewMode === 'source'))
   }
 }
 

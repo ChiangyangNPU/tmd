@@ -92,20 +92,18 @@ html.mac .toolbar {
   color: var(--fg);
 }
 
-html.mac .toolbar-left {
-  margin-left: auto;
-}
-
 /* Windows：功能按钮组靠左且视觉顺序反转（主题 ⋯ 保存 打开 源码 大纲 字数），
-   自绘窗口按钮独占右缘，与 Mac 左右镜像；中段空白为拖拽区 */
+   自绘窗口按钮独占右缘，与 Mac 左右镜像。
+   order:-1 把按钮组排到 DOM 在前的文件名左侧——文件名不可聚焦，键盘顺序不受影响；
+   中段空白为拖拽区 */
 html.win .toolbar {
   padding-left: 12px;
   padding-right: 0;
 }
 
 html.win .toolbar-left {
+  order: -1;
   flex-direction: row-reverse;
-  margin-right: auto;
 }
 
 /* Windows：⋯ 溢出菜单贴左缘弹出（与功能按钮组对齐） */
@@ -114,31 +112,27 @@ html.win .more-menu {
   left: 12px;
 }
 
-html.win .win-controls {
-  margin-left: auto;
-}
-
+/* 文件名：夹在两侧控件组之间占满剩余宽度，文字在本区域内居中。
+   flex:1 + min-width:0 让它随两侧控件的宽度自动让位——原先绝对定位于窗口
+   正中、最宽 40%，与靠右的按钮组互不避让，长文件名会压在「字数 / 大纲」上
+   （窗口最小宽 940 大于当时的 860 隐藏断点，桌面端标题永不隐藏） */
 .win-title {
-  /* 绝对定位于工具栏正中：不受右侧按钮数量影响，始终居中 */
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  max-width: 40%;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
   font-size: 13px;
   font-weight: 500;
   color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   pointer-events: none;
 }
 
-/* 窗口过窄时隐藏居中文件名，避免与两侧控件重叠 */
-@media (max-width: 860px) {
-  .win-title {
-    display: none;
-  }
+/* 文本节点：容器居中、自身负责溢出省略（居中容器直接截断会切掉开头而不出省略号） */
+.win-title-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .logo {
@@ -162,6 +156,15 @@ html.win .win-controls {
 
 .tool-btn:hover {
   background: var(--code-bg);
+}
+
+/* 开关型按钮（大纲 / 文件栏 / 源码）的已开启态：aria-pressed 由 main.ts 的
+   toggleSidebar 与 editor-core 的 updateSourceModeButton 同步——此前按钮开与
+   关外观完全相同，只能靠看侧边栏判断 */
+.tool-btn[aria-pressed='true'] {
+  background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
 }
 
 .theme-toggle {

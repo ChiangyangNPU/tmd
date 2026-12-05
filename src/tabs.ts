@@ -127,13 +127,14 @@ function dirName(p: string): string {
   return dirOf(p) || p
 }
 
-/** 同步窗口标题（工具栏居中文件名 + 未保存圆点标记）并更新图片显示目录 */
+/** 同步窗口标题（工具栏文件名 + 未保存圆点标记）并更新图片显示目录 */
 export function updateTitle() {
   const tab = activeTab()
   const text = `${tab?.dirty ? '• ' : ''}${tab?.name ?? t('tab.untitled')}`
   document.title = text
-  // 两平台共用：工具栏居中文件名（Mac 红绿灯浮左侧，Win 窗口按钮在右缘）
-  const el = document.getElementById('win-title')
+  // 两平台共用：工具栏文件名（文本节点在内层 span，外层容器负责居中与让位，
+  // 样式见 05-platform.css 的 .win-title / .win-title-text）
+  const el = document.querySelector('#win-title .win-title-text')
   if (el) el.textContent = text
   // 相对路径图片的显示解析目录跟随当前文档位置
   setImageBaseDir(getActiveBaseDir())
