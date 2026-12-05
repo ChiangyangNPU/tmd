@@ -186,12 +186,7 @@
     "settings": "Settings…",
     "backlinks": "Backlinks",
     "graph": "Graph view",
-    "localGraph": "Local graph",
-    "undo": "Undo",
-    "redo": "Redo",
-    "selectAll": "Select All",
-    "exitFullscreen": "Exit Full Screen",
-    "menubarLabel": "Application menu"
+    "localGraph": "Local graph"
   },
   "linkBar": {
     "placeholder": "Enter the link URL, press Enter to apply",

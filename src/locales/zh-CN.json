@@ -186,12 +186,7 @@
     "settings": "设置…",
     "backlinks": "反向链接",
     "graph": "关系图谱",
-    "localGraph": "局部图谱",
-    "undo": "撤销",
-    "redo": "重做",
-    "selectAll": "全选",
-    "exitFullscreen": "退出全屏",
-    "menubarLabel": "应用菜单"
+    "localGraph": "局部图谱"
   },
   "linkBar": {
     "placeholder": "输入链接地址，回车确认",

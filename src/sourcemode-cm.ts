@@ -13,7 +13,6 @@
  * @author chiangyang
  */
 import { EditorView as CMView, basicSetup } from 'codemirror'
-import { redo, undo } from '@codemirror/commands'
 import { markdown as cmMarkdown } from '@codemirror/lang-markdown'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import type { InlineContext, MarkdownExtension } from '@lezer/markdown'
@@ -130,14 +129,4 @@ export function createSourceEditor(
   view.contentDOM.setAttribute('aria-multiline', 'true')
   view.contentDOM.setAttribute('aria-label', i18nT('toolbar.sourceMode'))
   return view
-}
-
-/**
- * 撤销 / 重做（窗口内菜单「编辑」组用）：走 CodeMirror 自己的 history 栈，
- * 与快捷键是同一条命令、同一段历史
- * @param view - 源码栏实例
- * @param dir - undo 撤销 / redo 重做
- */
-export function sourceHistory(view: CMView, dir: 'undo' | 'redo'): void {
-  ;(dir === 'undo' ? undo : redo)(view)
 }

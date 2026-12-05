@@ -8,170 +8,103 @@
     <script src="./boot.js"></script>
   </head>
   <body>
-    <!-- 单行顶栏（Mac/Windows 同构）：
-         Mac 走 hiddenInset（红绿灯浮在左侧留白里）；Windows/Linux 走 hidden（自绘窗口按钮贴右缘）。
-         两侧控件簇：左侧只有 Windows 的窗口内菜单栏（Mac 上有系统菜单栏，不显示），
-         右侧统一为「视图切换 / 主题 / 侧边栏开关 / ⋯」（Windows 末尾再接窗口按钮）。
-         文件名居中占满两簇之间的剩余空间（文字按窗口中线对齐，过长省略）；
-         整行是拖拽区（02-toolbar.css 与壳层 tmd-api-shim.js 的 dragHit 同步维护）。
+    <!-- 单行顶栏：
+         Mac 走 hiddenInset（红绿灯浮在左侧留白里），按钮簇在文件名右侧；
+         Windows/Linux 走 hidden（自绘窗口按钮贴右缘），按钮簇镜像到文件名左侧
+         （见 05-platform.css：order + row-reverse → 视觉顺序 ⋯ ☰ ☾ ✎ ⫴ ⌥）。
+         文件名占满剩余宽度、文字按窗口中线对齐（过长省略）；整行是拖拽区
+         （02-toolbar.css 与壳层 tmd-api-shim.js 的 dragHit 同步维护）。
          图标按钮只有 data-icon（src/icons.ts 启动时填充），无障碍名称与提示分别走
          data-i18n-aria-label / data-i18n-title -->
     <header class="toolbar">
-      <div class="toolbar-left">
-        <!-- 窗口内菜单栏（Windows / Linux 没有系统菜单栏；Mac 有系统菜单栏，整条不显示）：
-             文件 / 编辑 / 视图 / 导出 / 格式，结构与条目对齐 macOS 原生菜单（src-tauri/src/menu.rs）。
-             data-menu 指向下拉面板的 id；面板在工具栏之外的 <template data-partial="menubar"> 里
-             （工具栏整行是窗口拖拽区）。交互见 src/menubar.ts -->
-        <nav id="menubar" class="menubar" role="menubar" data-i18n-aria-label="menu.menubarLabel">
-          <button
-            type="button"
-            class="menubar-root"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-menu="menubar-file"
-            data-i18n="menu.file"
-          >
-            文件
-          </button>
-          <button
-            type="button"
-            class="menubar-root"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-menu="menubar-edit"
-            data-i18n="menu.edit"
-          >
-            编辑
-          </button>
-          <button
-            type="button"
-            class="menubar-root"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-menu="menubar-view"
-            data-i18n="menu.view"
-          >
-            视图
-          </button>
-          <button
-            type="button"
-            class="menubar-root"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-menu="menubar-export"
-            data-i18n="menu.export"
-          >
-            导出
-          </button>
-          <button
-            type="button"
-            class="menubar-root"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-menu="menubar-format"
-            data-i18n="menu.format"
-          >
-            格式
-          </button>
-        </nav>
-      </div>
-      <!-- 文件名：两侧按钮组宽度不等，只靠 flex 居中会偏离窗口中线（Mac 偏左、Windows
-           偏右）。main.ts 的 centerWindowTitle 量出左右两簇的实际位置，给标题补对称内边距，
-           让文字精确落在窗口正中；长名字仍在两簇之间的可用宽度内截断 -->
+      <!-- 文件名：两侧控件宽度不等，只靠 flex 居中会偏（Mac 右侧按钮簇宽、Windows 左侧宽）。
+           main.ts 的 centerWindowTitle 量出视觉上左右两侧元素的边界，给标题补内边距，
+           让文字精确落在窗口正中；长名字仍在可用宽度内截断 -->
       <span id="win-title" class="win-title"><span class="win-title-text"></span></span>
-      <!-- 右侧一簇：视图切换 / 主题 / ⋯ + Windows 自绘窗口控制。包成一层是为了让
-           「右簇左缘」可量（centerWindowTitle），同时 Windows 上文件名得以回到两组中间 -->
-      <div class="toolbar-end">
-        <div class="toolbar-right">
-          <!-- 视图切换：编辑 / 分屏 / 源码 三态互斥的分段控件，
-             按下态由 editor-core 按 viewMode 同步到 aria-pressed -->
-          <div class="view-switch" role="group" data-i18n-aria-label="toolbar.viewGroup">
-            <button
-              id="view-wysiwyg-btn"
-              class="view-btn"
-              aria-pressed="true"
-              data-icon="pencil"
-              data-i18n-title="toolbar.wysiwygTitle"
-              data-i18n-aria-label="toolbar.sourceModeOn"
-            ></button>
-            <button
-              id="view-split-btn"
-              class="view-btn"
-              aria-pressed="false"
-              data-icon="columns"
-              data-i18n-title="toolbar.splitViewTitle"
-              data-i18n-aria-label="toolbar.splitView"
-            ></button>
-            <button
-              id="source-mode-btn"
-              class="view-btn"
-              aria-pressed="false"
-              data-icon="code"
-              data-i18n-title="toolbar.sourceModeTitle"
-              data-i18n-aria-label="toolbar.sourceMode"
-            ></button>
-          </div>
-          <!-- 主题：浅色显示月亮、深色显示太阳（html.dark 用 CSS 切换，见 05-platform.css） -->
+      <!-- 按钮簇：视图切换 / 主题 / 侧边栏开关 / ⋯。
+           Mac 在文件名右侧（DOM 顺序即视觉顺序）；Windows / Linux 由 05-platform.css
+           用 order 移到文件名左侧并 row-reverse 镜像 → 视觉顺序 ⋯ ☰ ☾ ✎ ⫴ ⌥ -->
+      <div class="toolbar-actions">
+        <!-- 视图切换：编辑 / 分屏 / 源码 三态互斥的分段控件，
+            按下态由 editor-core 按 viewMode 同步到 aria-pressed -->
+        <div class="view-switch" role="group" data-i18n-aria-label="toolbar.viewGroup">
           <button
-            id="theme-toggle"
-            class="icon-btn"
-            data-i18n-title="toolbar.themeTitle"
-            data-i18n-aria-label="toolbar.themeTitle"
-          >
-            <span class="ic-moon" data-icon="moon"></span>
-            <span class="ic-sun" data-icon="sun"></span>
-          </button>
-          <!-- 侧边栏开关：显示 / 隐藏；收起后再展开回到上次的标签页（标签条在侧边栏内）。
-             放在主题之后、⋯ 之前：左侧留给窗口内菜单栏（Mac 留白给红绿灯） -->
+            id="view-wysiwyg-btn"
+            class="view-btn"
+            aria-pressed="true"
+            data-icon="pencil"
+            data-i18n-title="toolbar.wysiwygTitle"
+            data-i18n-aria-label="toolbar.sourceModeOn"
+          ></button>
           <button
-            id="sidebar-toggle-btn"
-            class="icon-btn"
+            id="view-split-btn"
+            class="view-btn"
             aria-pressed="false"
-            data-icon="sidebar"
-            data-i18n-title="toolbar.sidebarTitle"
-            data-i18n-aria-label="toolbar.sidebar"
+            data-icon="columns"
+            data-i18n-title="toolbar.splitViewTitle"
+            data-i18n-aria-label="toolbar.splitView"
           ></button>
           <button
-            id="more-btn"
-            class="icon-btn"
-            data-icon="more"
-            data-i18n-title="toolbar.more"
-            data-i18n-aria-label="toolbar.more"
+            id="source-mode-btn"
+            class="view-btn"
+            aria-pressed="false"
+            data-icon="code"
+            data-i18n-title="toolbar.sourceModeTitle"
+            data-i18n-aria-label="toolbar.sourceMode"
           ></button>
         </div>
-        <!-- Windows/Linux 自绘窗口控制：极简透明按钮（hover 高亮，关闭 hover 红） -->
-        <div class="win-controls" aria-label="窗口控制">
-          <button id="win-min" class="win-btn" tabindex="-1" aria-label="最小化">
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M0 5h10" stroke="currentColor" stroke-width="1" />
-            </svg>
-          </button>
-          <button id="win-max" class="win-btn" tabindex="-1" aria-label="最大化/还原">
-            <svg class="ic-max" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" />
-            </svg>
-            <svg class="ic-restore" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <rect x="0.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" />
-              <path d="M2.5 2.5v-2h7v7h-2" fill="none" stroke="currentColor" />
-            </svg>
-          </button>
-          <button id="win-close" class="win-btn win-close" tabindex="-1" aria-label="关闭">
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1" />
-            </svg>
-          </button>
-        </div>
+        <!-- 主题：浅色显示月亮、深色显示太阳（html.dark 用 CSS 切换，见 05-platform.css） -->
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          data-i18n-title="toolbar.themeTitle"
+          data-i18n-aria-label="toolbar.themeTitle"
+        >
+          <span class="ic-moon" data-icon="moon"></span>
+          <span class="ic-sun" data-icon="sun"></span>
+        </button>
+        <!-- 侧边栏开关：显示 / 隐藏；收起后再展开回到上次的标签页（标签条在侧边栏内） -->
+        <button
+          id="sidebar-toggle-btn"
+          class="icon-btn"
+          aria-pressed="false"
+          data-icon="sidebar"
+          data-i18n-title="toolbar.sidebarTitle"
+          data-i18n-aria-label="toolbar.sidebar"
+        ></button>
+        <button
+          id="more-btn"
+          class="icon-btn"
+          data-icon="more"
+          data-i18n-title="toolbar.more"
+          data-i18n-aria-label="toolbar.more"
+        ></button>
+      </div>
+      <!-- Windows/Linux 自绘窗口控制：极简透明按钮（hover 高亮，关闭 hover 红） -->
+      <div class="win-controls" aria-label="窗口控制">
+        <button id="win-min" class="win-btn" tabindex="-1" aria-label="最小化">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M0 5h10" stroke="currentColor" stroke-width="1" />
+          </svg>
+        </button>
+        <button id="win-max" class="win-btn" tabindex="-1" aria-label="最大化/还原">
+          <svg class="ic-max" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" />
+          </svg>
+          <svg class="ic-restore" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <rect x="0.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" />
+            <path d="M2.5 2.5v-2h7v7h-2" fill="none" stroke="currentColor" />
+          </svg>
+        </button>
+        <button id="win-close" class="win-btn win-close" tabindex="-1" aria-label="关闭">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1" />
+          </svg>
+        </button>
       </div>
     </header>
 
     <template data-partial="menus"></template>
-
-    <template data-partial="menubar"></template>
 
     <template data-partial="quick-switch"></template>
 

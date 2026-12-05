@@ -186,12 +186,7 @@
     "settings": "設定…",
     "backlinks": "反向連結",
     "graph": "關係圖譜",
-    "localGraph": "局部圖譜",
-    "undo": "還原",
-    "redo": "重做",
-    "selectAll": "全選",
-    "exitFullscreen": "結束全螢幕",
-    "menubarLabel": "應用程式選單"
+    "localGraph": "局部圖譜"
   },
   "linkBar": {
     "placeholder": "輸入連結網址，按 Enter 確認",

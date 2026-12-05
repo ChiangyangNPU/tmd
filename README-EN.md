@@ -45,7 +45,6 @@ Grab an installer from [GitHub Releases](https://github.com/ChiangyangNPU/tmd/re
 * Find & replace (decorator-based highlighting in WYSIWYG mode, replace current / replace all)
 * Outline panel (headings level 1-3, click to jump) and TOC block (GitHub-style anchors)
 * Sidebar: one toolbar toggle; a tab strip inside the container switches between Outline / Files / Graph (local graph) / AI chat, and reopening returns to the last tab
-* In-window menu bar on Windows / Linux: File / Edit / View / Export / Format in the title bar, mirroring the macOS native menu (Save As, History, New / Close Tab, the autosave toggle and every formatting command are all clickable); hover to switch menus, arrow keys to navigate, Esc hands focus back to the editor
 * Table editing: floating toolbar on cursor entry (row/column add-remove, per-column alignment), drag-to-resize columns
 * Quick switch panel (Ctrl/Cmd+P): fuzzy-search open tabs, all expanded folders and recent files, Enter to open; Chinese-named files support **pinyin-initial matching** (e.g. `xmsm` → 项目说明.md; the dictionary lazy-loads on first panel open, zero overhead for pure-Latin workspaces)
 * **Command palette** (Ctrl/Cmd+Shift+A, remappable): fuzzy-search and run every menu action (file / export / version history / settings), formatting commands and view toggles (source / split / autosave) — commands share the exact same handlers as the menus, searchable by Chinese and English keywords
@@ -137,7 +136,6 @@ Rust (Tauri 2) + TypeScript + Vite + Milkdown (ProseMirror) + Mermaid + CodeMirr
 │  ├─ editor-core.ts             Editor hub (create / rebuild / source mode / content retrieval)
 │  ├─ tabs.ts                    Multi-tab state machine (incl. per-tab scroll position)
 │  ├─ statusbar.ts               Bottom status bar (word count / reading time / cursor position / encoding & line endings / save state)
-│  ├─ menubar.ts                 In-window menu bar for Windows / Linux (File / Edit / View / Export / Format)
 │  ├─ files.ts                   File operations (open / save, multi-folder workspace, recent list)
 │  ├─ filetree.ts                File tree / recent files / mounted folders rendering (lazy per-level expand)
 │  ├─ store.ts                   Unified localStorage key & read/write entry

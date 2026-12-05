@@ -56,7 +56,7 @@ import {
 import { wireFileChanged } from './external-change'
 import { wireDragDrop } from './dragdrop'
 import { applyFormatAction, wireLinkBar, closeLinkBar } from './format'
-import { runClipboardCommand, wireContextMenu, closeContextMenu } from './context-menu'
+import { wireContextMenu, closeContextMenu } from './context-menu'
 import { closeAiBubble, initAiBubble, openAiBubble, startAiAction } from './ai-popover'
 import { AI_ACTIONS } from './ai-actions'
 import { focusAiChatInput, wireAiChat } from './ai-chat'
@@ -97,12 +97,10 @@ import {
   getPmView,
   isSourceMode,
   canEditWysiwyg,
-  editCommand,
   setEditorHooks,
   flushMarkdownSync,
   jumpToHeading,
 } from './editor-core'
-import { toggleFullscreen, wireMenubar } from './menubar'
 import { initAutosave, isAutosaveOn, setAutosaveOn, stopAutosave } from './autosave'
 import {
   openSettings,
@@ -200,43 +198,41 @@ function positionMoreMenu(menu: HTMLElement, btn: HTMLElement) {
  */
 function refreshMenuShortcuts() {
   const shortcuts = loadShortcuts()
-  document
-    .querySelectorAll<HTMLElement>('#more-menu .menu-item, #menubar-popups .menu-item')
-    .forEach((item) => {
-      const action = item.dataset.shortcutAction
-      const acc = action ? shortcuts[action] : item.dataset.shortcut
-      if (!acc) return
-      let hint = item.querySelector('.shortcut')
-      if (!hint) {
-        hint = document.createElement('span')
-        hint.className = 'shortcut'
-        item.appendChild(hint)
-      }
-      hint.textContent = formatAccelerator(acc)
-    })
+  document.querySelectorAll<HTMLElement>('#more-menu .menu-item').forEach((item) => {
+    const action = item.dataset.shortcutAction
+    const acc = action ? shortcuts[action] : item.dataset.shortcut
+    if (!acc) return
+    let hint = item.querySelector('.shortcut')
+    if (!hint) {
+      hint = document.createElement('span')
+      hint.className = 'shortcut'
+      item.appendChild(hint)
+    }
+    hint.textContent = formatAccelerator(acc)
+  })
 }
 
 /**
  * 文件名对到窗口正中。
  *
- * 两侧按钮簇宽度不等（Mac 左簇只有侧边栏开关、右簇是视图切换 / 主题 / ⋯；Windows 左簇
- * 还含窗口内菜单栏、右簇多出窗口控制），flex 只能做到「两簇之间居中」，实测 Mac 偏左
- * 39px、Windows 偏右 157px。这里量出两簇的实际边界，给标题补对称内边距，把文字对到
- * 窗口中线；可用宽度仍是两簇之间的剩余空间，长名字照旧在中间截断。
+ * 按钮簇宽度与窗口边缘留白左右不等（Mac 右侧是视图切换 / 主题 / ☰ / ⋯，左侧只有给
+ * 红绿灯的留白；Windows 按钮簇在左、窗口按钮在右），flex 只能做到「剩余空间里居中」，
+ * 那里的中线会随按钮簇宽度偏移。这里按标题自身盒子的左 / 右边缘算补正量，把差值全加
+ * 到偏的一侧作为内边距，文字即落在窗口中线；可用宽度仍是盒子内除内边距外的部分，
+ * 长名字照旧截断。
  *
- * 窗口缩放由工具栏宽度变化触发；语言切换改变菜单栏标签宽度，两簇尺寸随之变化——
- * 观察两簇的 ResizeObserver 覆盖这两种情况（补内边距不改变两簇尺寸，不会自激）。
+ * 盒子的位置已经由 flex 排好（不会压到两侧按钮），因此不需要再量邻元素；补内边距
+ * 不改变盒子本身（border-box + flex:1），不会自激。窗口缩放让盒子平移，由工具栏的
+ * ResizeObserver 触发重算；按钮簇 / 窗口按钮的尺寸变化（未来加文字按钮、换语言）也一并观察。
  */
 function centerWindowTitle() {
   const title = document.getElementById('win-title')
-  const left = document.querySelector('.toolbar-left')
-  const end = document.querySelector('.toolbar-end')
-  if (!title || !left || !end) return
-  const spanLeft = left.getBoundingClientRect().right
-  const spanRight = end.getBoundingClientRect().left
-  const offset = window.innerWidth / 2 - (spanLeft + spanRight) / 2
-  title.style.paddingLeft = offset > 0 ? `${Math.round(offset * 2)}px` : ''
-  title.style.paddingRight = offset < 0 ? `${Math.round(-offset * 2)}px` : ''
+  if (!title) return
+  const box = title.getBoundingClientRect()
+  // 文字中心 = (box.left + paddingLeft + box.right − paddingRight) / 2 = 窗口中线
+  const shift = Math.round(window.innerWidth - box.left - box.right)
+  title.style.paddingLeft = shift > 0 ? `${shift}px` : ''
+  title.style.paddingRight = shift < 0 ? `${-shift}px` : ''
 }
 
 /**
@@ -632,18 +628,14 @@ async function boot() {
       )
       closeMoreMenu()
     })
-    // 浏览器环境没有离屏渲染能力，隐藏这三项（HTML / PDF 导出仍可用），⋯ 菜单与
-    // 窗口内菜单栏的「导出」同条件；AI 问答依赖壳层网络与 Key 隔离，浏览器下连同
-    // 侧边栏的 AI 标签一并隐藏
+    // 浏览器环境没有离屏渲染能力，隐藏这三项（HTML / PDF 导出仍可用）；
+    // AI 问答依赖壳层网络与 Key 隔离，浏览器下连同侧边栏的 AI 标签一并隐藏
     if (!native) {
       for (const id of [
         'menu-export-word-btn',
         'menu-export-longimage-btn',
         'menu-export-epub-btn',
         'menu-ai-chat-btn',
-        'menubar-export-word',
-        'menubar-export-longimage',
-        'menubar-export-epub',
       ]) {
         const btn = document.getElementById(id)
         if (btn) btn.hidden = true
@@ -713,11 +705,11 @@ async function boot() {
     document.getElementById('win-close')?.addEventListener('click', () => native?.winClose())
     native?.onWindowMaximize((isMax) => winMaxBtn?.classList.toggle('maximized', isMax))
 
-    // 文件名居中：两簇尺寸随窗口 / 语言变化，观察它们在变化时重算标题的补正内边距
+    // 文件名居中：工具栏宽度（窗口缩放）与按钮簇 / 窗口按钮的尺寸（语言切换）变化时重算
     const titleObserver = new ResizeObserver(() => centerWindowTitle())
-    for (const sel of ['.toolbar-left', '.toolbar-end']) {
-      const cluster = document.querySelector(sel)
-      if (cluster) titleObserver.observe(cluster)
+    for (const sel of ['.toolbar', '.toolbar-actions', '.win-controls']) {
+      const el = document.querySelector(sel)
+      if (el) titleObserver.observe(el)
     }
     centerWindowTitle()
 
@@ -943,28 +935,6 @@ async function boot() {
       menuHandlers[action]?.()
     }
     native?.onMenu(dispatchMenuAction)
-
-    // 窗口内菜单栏（Windows / Linux）：条目动作与原生菜单事件走同一条分发路。
-    // 自动保存 / 重新载入 / 全屏在 macOS 是壳内（原生菜单）处理的，这里对应到渲染层实现；
-    // 撤销 / 重做 / 全选与剪贴板命令面向当前可编辑侧
-    wireMenubar({
-      run: (action) => {
-        if (action === 'autosave') return setAutosaveOn(!isAutosaveOn())
-        if (action === 'view-reload') return location.reload()
-        if (action === 'view-fullscreen') return toggleFullscreen()
-        if (action.startsWith('recent::')) return void openPath(action.slice('recent::'.length))
-        if (action.startsWith('edit-')) {
-          const edit = action.slice('edit-'.length)
-          if (edit === 'undo' || edit === 'redo' || edit === 'select-all')
-            return void editCommand(edit)
-          return runClipboardCommand(edit as 'cut' | 'copy' | 'paste', !canEditWysiwyg())
-        }
-        dispatchMenuAction(action)
-      },
-      recents: recentList,
-      isAutosaveOn,
-      canFormat: () => canEditWysiwyg() && !!getPmView(),
-    })
 
     // 命令面板命令源：标题/关键词表集中在此（i18n 键全部复用既有 menu.*/settings.* 组）
     const COMMAND_DEFS: Record<string, [string, string]> = {

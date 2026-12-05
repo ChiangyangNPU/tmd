@@ -19,7 +19,6 @@ import commandPaletteHtml from './command-palette.html?raw'
 import graphHtml from './graph.html?raw'
 import historyHtml from './history.html?raw'
 import menusHtml from './menus.html?raw'
-import menubarHtml from './menubar.html?raw'
 import quickSwitchHtml from './quick-switch.html?raw'
 import searchHtml from './search.html?raw'
 import settingsHtml from './settings.html?raw'
@@ -28,8 +27,6 @@ import tableToolbarHtml from './table-toolbar.html?raw'
 /** partial 名 → HTML 源（与 index.html 中 data-partial 占位一一对应） */
 const PARTIALS: Record<string, string> = {
   menus: menusHtml,
-  // 窗口内菜单栏的下拉面板（顶栏里的 #menubar 本体在 index.html，面板须挂在工具栏之外）
-  menubar: menubarHtml,
   'quick-switch': quickSwitchHtml,
   'command-palette': commandPaletteHtml,
   search: searchHtml,

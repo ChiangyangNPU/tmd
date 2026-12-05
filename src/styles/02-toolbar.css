@@ -31,11 +31,10 @@
   -webkit-app-region: no-drag;
 }
 
-/* 功能按钮组：左簇（侧边栏开关 + 窗口内菜单栏）与右簇（.toolbar-end：视图切换 / 主题 / ⋯
-   + Windows 自绘窗口按钮）。两簇都不伸缩，剩余宽度全部让给文件名；内部间距与拖拽行为
-   集中管理（簇内空白处可作为拖拽区，按钮已各自 no-drag） */
-.toolbar-left,
-.toolbar-right {
+/* 按钮簇：视图切换 / 主题 / 侧边栏开关 / ⋯。不伸缩，剩余宽度全部让给文件名；
+   内部间距与拖拽行为集中管理（簇内空白处可作为拖拽区，按钮已各自 no-drag）。
+   Mac 在文件名右侧；Windows / Linux 镜像到左侧（05-platform.css 的 order + row-reverse） */
+.toolbar-actions {
   display: flex;
   align-items: center;
   flex: none;
@@ -43,16 +42,6 @@
   /* WebView2 / WKWebView 不解析 app-region：壳层 tmd-api-shim.js 的 dragHit 按
      同款选择器语义复刻，改这里的拖拽区选择器须同步改 shim */
   -webkit-app-region: drag;
-}
-
-/* 右簇：功能按钮组 + Windows 自绘窗口控制（Mac 上后者 display:none，簇内只剩按钮组）。
-   撑满工具栏高度，窗口按钮才能贴住右缘的上下边界 */
-.toolbar-end {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  flex: none;
-  gap: 2px;
 }
 
 /* ---------------- 自绘窗口控制（Windows/Linux） ----------------
