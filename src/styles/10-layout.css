@@ -37,18 +37,26 @@ html.no-status-bar .workbench {
 }
 
 /* 侧边栏标签条的吸顶层：大纲 / 文件列表过长时标签条不随内容滚走。
-   底色铺满整行，滚动经过的内容不会从两侧露出 */
+   底色铺满整行，滚动经过的内容不会从两侧露出。
+   行高与右侧文件标签栏一致（35px = 4 顶距 + 30 内容 + 1 下边框），下边框对齐成
+   一条横线；分段控件在内容区里竖直居中，两行视觉上就是同一条标签带 */
 .sidebar-tabs-wrap {
   position: sticky;
   top: 0;
   z-index: 1;
   flex: none;
-  padding: 10px 12px 2px;
+  display: flex;
+  align-items: center;
+  min-height: 35px;
+  padding: 4px 12px 0;
+  border-bottom: 1px solid var(--border);
   background: var(--pre-bg);
 }
 
-/* 标签条本体：与顶栏视图切换同一款分段控件 */
+/* 标签条本体：与顶栏视图切换同一款分段控件；flex:1 占满整行（wrap 是 flex 容器，
+   不拉伸的话会按内容宽度收缩） */
 .sidebar-tabs {
+  flex: 1;
   display: flex;
   gap: 2px;
   padding: 2px;
