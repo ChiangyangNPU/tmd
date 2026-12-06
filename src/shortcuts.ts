@@ -130,6 +130,14 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
     default: 'CmdOrCtrl+J',
     group: 'editor',
   },
+  {
+    // AI 问答面板：与选区助手同源（J），Shift 变体留给侧边栏面板开关；
+    // 反向链接 ⌘⇧B / 局部图谱 ⌘⇧L / 关系图谱 ⌘⇧G 的面板类快捷键同款约定
+    action: 'ai-chat',
+    labelKey: 'menu.aiChat',
+    default: 'CmdOrCtrl+Shift+J',
+    group: 'editor',
+  },
   { action: 'find', labelKey: 'settings.shortcutFind', default: 'CmdOrCtrl+F', group: 'editor' },
   {
     action: 'search-files',

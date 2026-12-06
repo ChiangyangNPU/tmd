@@ -225,6 +225,20 @@ export function getSourceView(): SourceView | null {
 }
 
 /**
+ * 焦点交还给当前可编辑侧（面板 / 浮层收起后调用）。
+ * 所见即所得为可编辑侧时聚焦 PM；源码（或分屏源码侧）聚焦 CodeMirror；
+ * 源码栏重建中时退化为 PM。用于避免焦点留在已隐藏的输入框里——
+ * 全局快捷键对「焦点在输入框内」有放行限制，残留焦点会把快捷键全拦住。
+ */
+export function focusActiveEditor(): void {
+  if (viewMode !== 'wysiwyg' && activePane === 'cm' && cmView) {
+    cmView.focus()
+    return
+  }
+  pmView?.focus()
+}
+
+/**
  * 源码栏当前是否可编辑（无实例时视为 true，与创建时的 editable 参数恒同步——
  * 实例不带 Compartment、可编辑性只随重建翻转）。context-menu 据此判断粘贴/剪切
  * 项的可用性：取代读取 CodeMirror 的 editable facet，避免为这一个布尔值静态

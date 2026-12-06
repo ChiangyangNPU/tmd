@@ -97,6 +97,7 @@ import {
   getPmView,
   isSourceMode,
   canEditWysiwyg,
+  focusActiveEditor,
   setEditorHooks,
   flushMarkdownSync,
   jumpToHeading,
@@ -787,12 +788,14 @@ async function boot() {
       if (!mod) return
       const shortcuts = loadShortcuts()
       const acc = eventToAccelerator(e)
-      // 焦点在输入框内时只放行保存类快捷键，其余交给输入框：
-      // 否则在链接栏 / 查找栏 / 搜索框 / 设置面板输入时按 Cmd+T 等会打断输入
+      // 焦点在输入框内时只放行保存类与面板开关快捷键，其余交给输入框：
+      // 否则在链接栏 / 查找栏 / 搜索框 / 设置面板输入时按 Cmd+T 等会打断输入。
+      // AI 问答面板打开后焦点自动落在聊天输入框，⌘⇧J 必须仍能把它收起
       if (
         isTextFieldTarget(e.target) &&
         !isSameAccelerator(acc, shortcuts['save']) &&
-        !isSameAccelerator(acc, shortcuts['save-as'])
+        !isSameAccelerator(acc, shortcuts['save-as']) &&
+        !isSameAccelerator(acc, shortcuts['ai-chat'])
       ) {
         return
       }
@@ -878,6 +881,14 @@ async function boot() {
       backlinks: () => void openBacklinks(),
       graph: () => void openGraph(),
       'local-graph': () => toggleSidebar('relations'),
+      // AI 问答面板：与反向链接 / 局部图谱 / 关系图谱同为侧边栏面板开关；
+      // 走 menuHandlers 才能在 Windows / 浏览器的 keydown 兜底与命令面板里触发。
+      // 收起时把焦点还给编辑器——否则焦点留在已隐藏的聊天输入框里，
+      // 全局快捷键会被「输入框守卫」拦下
+      'ai-chat': () => {
+        toggleSidebar('ai')
+        if (document.getElementById('sidebar')?.hidden) focusActiveEditor()
+      },
       'open-settings': () => openSettings(),
       'new-tab': () => createNewTab(),
       'close-tab': () => {
@@ -946,6 +957,7 @@ async function boot() {
       backlinks: ['menu.backlinks', 'backlinks who links here'],
       graph: ['menu.graph', 'graph view links map'],
       'local-graph': ['menu.localGraph', 'local graph neighbors current note'],
+      'ai-chat': ['menu.aiChat', 'ai chat assistant panel'],
       'open-settings': ['menu.settings', 'settings preferences options'],
       'new-tab': ['menu.newTab', 'new tab document'],
       'close-tab': ['menu.closeTab', 'close tab'],
