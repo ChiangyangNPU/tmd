@@ -62,6 +62,32 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
     default: 'CmdOrCtrl+Shift+P',
     group: 'export',
   },
+  // 重导出同属「⇧⌘ + 首字母」家族（HTML ⇧⌘D / PDF ⇧⌘P 之外）：
+  // Word = W、长图 = I（Image）、ePub = U（ePUB 的 U）、LaTeX = X（teX）
+  {
+    action: 'export-word',
+    labelKey: 'menu.exportWord',
+    default: 'CmdOrCtrl+Shift+W',
+    group: 'export',
+  },
+  {
+    action: 'export-longimage',
+    labelKey: 'menu.exportLongimage',
+    default: 'CmdOrCtrl+Shift+I',
+    group: 'export',
+  },
+  {
+    action: 'export-epub',
+    labelKey: 'menu.exportEpub',
+    default: 'CmdOrCtrl+Shift+U',
+    group: 'export',
+  },
+  {
+    action: 'export-latex',
+    labelKey: 'menu.exportLatex',
+    default: 'CmdOrCtrl+Shift+X',
+    group: 'export',
+  },
 
   // 格式
   { action: 'fmt-bold', labelKey: 'menu.bold', default: 'CmdOrCtrl+B', group: 'format' },
@@ -105,6 +131,13 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
     action: 'fmt-ordered',
     labelKey: 'menu.orderedList',
     default: 'CmdOrCtrl+Shift+9',
+    group: 'format',
+  },
+  // 插入目录：TOC 的 T
+  {
+    action: 'insert-toc',
+    labelKey: 'menu.insertToc',
+    default: 'CmdOrCtrl+Shift+T',
     group: 'format',
   },
 

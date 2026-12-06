@@ -644,10 +644,14 @@ async function boot() {
       const aiTab = document.querySelector<HTMLButtonElement>('[data-sidebar-tab="ai"]')
       if (aiTab) aiTab.hidden = true
     }
-    document.getElementById('menu-insert-toc-btn')?.addEventListener('click', () => {
+    // 插入目录：⋯ 菜单、快捷键（insert-toc）与命令面板共用这一个动作
+    const insertTocAction = () => {
       const view = getPmView()
       if (view && !isSourceMode()) insertToc(view)
+    }
+    document.getElementById('menu-insert-toc-btn')?.addEventListener('click', () => {
       closeMoreMenu()
+      insertTocAction()
     })
     // 反向链接：列出全工作区引用当前笔记的 [[..]]
     document.getElementById('menu-backlinks-btn')?.addEventListener('click', () => {
@@ -881,6 +885,7 @@ async function boot() {
       backlinks: () => void openBacklinks(),
       graph: () => void openGraph(),
       'local-graph': () => toggleSidebar('relations'),
+      'insert-toc': insertTocAction,
       // AI 问答面板：与反向链接 / 局部图谱 / 关系图谱同为侧边栏面板开关；
       // 走 menuHandlers 才能在 Windows / 浏览器的 keydown 兜底与命令面板里触发。
       // 收起时把焦点还给编辑器——否则焦点留在已隐藏的聊天输入框里，

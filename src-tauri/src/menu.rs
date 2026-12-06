@@ -233,16 +233,32 @@ pub(crate) fn build_menu(
             Some(acc_of(shortcuts, "export-pdf", "CmdOrCtrl+Shift+P")),
         )?),
         Box::new(PredefinedMenuItem::separator(app)?),
-        // Word / 长图走离屏渲染（重任务不绑快捷键）；LaTeX 纯文本转换——口径同 JS 版
-        Box::new(make_item(app, "export-word", l("exportWord"), None)?),
+        // Word / 长图 / ePub / LaTeX 与 HTML / PDF 同读快捷键配置（默认 ⇧⌘W / ⇧⌘I / ⇧⌘U / ⇧⌘X，
+        // 与 src/shortcuts.ts 的 SHORTCUT_DEFS 一致）：此前为重任务不绑键，现按用户要求补齐
+        Box::new(make_item(
+            app,
+            "export-word",
+            l("exportWord"),
+            Some(acc_of(shortcuts, "export-word", "CmdOrCtrl+Shift+W")),
+        )?),
         Box::new(make_item(
             app,
             "export-longimage",
             l("exportLongimage"),
-            None,
+            Some(acc_of(shortcuts, "export-longimage", "CmdOrCtrl+Shift+I")),
         )?),
-        Box::new(make_item(app, "export-epub", l("exportEpub"), None)?),
-        Box::new(make_item(app, "export-latex", l("exportLatex"), None)?),
+        Box::new(make_item(
+            app,
+            "export-epub",
+            l("exportEpub"),
+            Some(acc_of(shortcuts, "export-epub", "CmdOrCtrl+Shift+U")),
+        )?),
+        Box::new(make_item(
+            app,
+            "export-latex",
+            l("exportLatex"),
+            Some(acc_of(shortcuts, "export-latex", "CmdOrCtrl+Shift+X")),
+        )?),
         // 阶段 B 原型触发项（Rust 侧直接处理，不经渲染层）。
         // 文案去掉 "Spike:" 前缀：菜单面向用户，实现阶段标记不该出现在菜单里
         Box::new(PredefinedMenuItem::separator(app)?),
