@@ -1,15 +1,15 @@
 {
-  "version": "0.2.5",
+  "version": "0.2.5-Fix-1",
   "notes": "",
-  "pub_date": "2026-12-06T04:04:52.164Z",
+  "pub_date": "2026-12-06T12:36:52.060Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbjhmRGhuTFNkcDRYWXc5MGxkQ2lvNlA2SmZocEI5OVhxQTFPRUhDQ3lXMmlVdGpuZkZwemd5VXVzaDdMY0JXSmV1SVNNVFpvb2ZyZnIzZEtpeGFKZXNoclVSRFBnUXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTI5ODQwCWZpbGU6VE1EXzAuMi41X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjIuNQpBTDVtY3hMMm8wc1JUeENTa09hd0paQWJkaktsU3pEQ2xFM0RJRzdPcVhmb2RyY0RWVTlUSUpLRDJsZWJSOXpHenhKbldUMWZyWlBhMHFRNFBKSWhBQT09Cg==",
-      "url": "https://gitee.com/chiangyangNPU/tmd/releases/download/v0.2.5/TMD_0.2.5_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbjhmRGhuTFNkcHpuemZjRmNHa2ZkMTcrMGhib3JHdFhKOE9Gam55cmIxclFhU20rSWpXOFVUZkZuaGhCL0lEdENtVEJVU3k5a0Nld05NNUtDRzlnbTh2YlRWaWRaK1FJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTYwNTQwCWZpbGU6VE1EXzAuMi41LUZpeC0xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjIuNS1GaXgtMQpSbGdxWlRNTXhmZVFkNEdRS2JJUGRPd3lReHp5WDFHcnVUTFgxcVdnZkd6anpsTmx0TkpFK2hiOG5udUxvRWZZV1JRWWpJOFVjRFQ1aHNSQTZhRWVBQT09Cg==",
+      "url": "https://gitee.com/chiangyangNPU/tmd/releases/download/v0.2.5-Fix-1/TMD_0.2.5-Fix-1_x64-setup.exe"
     },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbjhmRGhuTFNkcDNnNFhWTThvTWdjdzdtNEpSVWpCVjhMOENlVzZmQmc1QjU5Ulk0bHhlV2ZPS3lRdm42N3BCWi9nSEFjVFIraWVrSlE1Z1MxMThHc0g5R2M4d3JFUHdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTI5NzIyCWZpbGU6VE1ELmFwcC50YXIuZ3oJdmVyc2lvbjowLjIuNQo1T3dDcm1IbENLVzQxMXNXRHZEUmU3T2s3NXdtbUNxbTdGRmpXb2gwbHJuNnAwQlE0VFR6OEFXUHEwMXBZd3BmaEdCbURibzFhc3ZzTk9NaWVXeUNBUT09Cg==",
-      "url": "https://gitee.com/chiangyangNPU/tmd/releases/download/v0.2.5/TMD.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbjhmRGhuTFNkcCtaaG1CQUZNUXFZaFZwa2xkY1dDTnRONXhLOEJRNmRLUU5ubDFiMjA0cFYwbllMS01XMVJwWlhLUnRIOHh6bmo0Ui9VVEgrS1o1ZSszQ09UdUsveHdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTYwNTAwCWZpbGU6VE1ELmFwcC50YXIuZ3oJdmVyc2lvbjowLjIuNS1GaXgtMQpMSzl4K3pObktQc0dZU1BPaFdNSFJ4T09FSDdwcnZRMXAzcm1XZWdHZmZqQ2FZVmYxN1hsUllqdkZxbUZYS2g0bVc4MVhTU012bTAxNWFCOGdtVUVCQT09Cg==",
+      "url": "https://gitee.com/chiangyangNPU/tmd/releases/download/v0.2.5-Fix-1/TMD.app.tar.gz"
     }
   }
 }
