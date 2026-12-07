@@ -93,6 +93,9 @@
     openLogsDir: function () { return call('tmd_open_logs_dir') },
     saveImage: function (options) { return call('tmd_save_image', { dir: options.dir, name: options.name, base64: options.base64 }) },
     readDroppedFile: function (filePath) { return call('tmd_read_dropped_file', { filePath: filePath }) },
+    // 本地图片显示：asset 协议 URL + 目录放行（WebView2 禁止 http 页面加载 file://）
+    imageSrc: function (filePath) { return core.convertFileSrc(filePath) },
+    allowAssetDir: function (dir) { return call('tmd_allow_asset_dir', { dir: dir }) },
     openExternal: function (url) { return call('tmd_open_external', { url: url }) },
     openLocalFile: function (filePath) { return call('tmd_open_local_file', { filePath: filePath }) },
     revealInFolder: function (targetPath) { return call('tmd_reveal_in_folder', { targetPath: targetPath }) },

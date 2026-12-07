@@ -6,7 +6,7 @@
  * image-resolver（图片目录随激活标签切换）；不反向被 editor-core 依赖。
  */
 import { replaceEditor, currentMarkdown, destroyEditor } from './editor-core'
-import { setImageBaseDir } from './image-resolver'
+import { allowImageDir, setImageBaseDir } from './image-resolver'
 import { native } from './native'
 import type { LineEnding, TextEncoding } from './native'
 import { t } from './i18n'
@@ -281,6 +281,8 @@ async function doActivateTab(id: string) {
   const target = tabs.find((t) => t.id === id)
   if (!target) return
   activeTabId = id
+  // 编辑器重建前先放行文档目录：本地图片经 asset 协议加载，目录未放行会整页裂图
+  await allowImageDir(target.path ? dirName(target.path) : null)
   renderTabs()
   updateTitle()
   onActiveTabChanged?.()

@@ -233,6 +233,7 @@ pub(crate) fn run(logger: std::sync::Arc<logger::Logger>) {
             picgo::tmd_picgo_upload,
             commands::files::tmd_save_image,
             commands::files::tmd_read_dropped_file,
+            commands::files::tmd_allow_asset_dir,
             commands::files::tmd_open_external,
             commands::files::tmd_open_local_file,
             commands::files::tmd_reveal_in_folder,

@@ -10,7 +10,9 @@ rust-version = "1.77.2"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["macos-private-api"] }
+# protocol-asset：编辑器显示本地图片。Windows WebView2 禁止从 http(s) 页面加载
+# file:// 资源（表现为全部图片裂图），图片须经 asset 协议 + 目录白名单放行
+tauri = { version = "2", features = ["macos-private-api", "protocol-asset"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 # 自动更新原语（签名校验 / 下载 / 安装）；端点与公钥见 tauri.conf.json plugins.updater

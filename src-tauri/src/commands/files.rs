@@ -7,6 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::fs;
 use std::path::Path;
+use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::error::CmdError;
@@ -218,6 +219,24 @@ pub(crate) fn tmd_read_dropped_file(file_path: String) -> Result<Option<Value>, 
         "mime": mime,
         "base64": STANDARD.encode(bytes),
     })))
+}
+
+/// 对应 native.ts allowAssetDir（Tauri 独有）：把某目录（含子目录）加入
+/// asset 协议的读取白名单。
+///
+/// 为什么需要：编辑器内相对路径图片经 `convertFileSrc` 转成
+/// `http://asset.localhost/...` 显示，asset 协议只读 scope 内的文件；
+/// 文档可位于任意位置，故在打开/切换标签时按文档目录增量放行，
+/// 而不是配置 `**` 之类的全局通配（避免整个磁盘对 WebView 可读）。
+#[tauri::command]
+pub(crate) fn tmd_allow_asset_dir(app: tauri::AppHandle, dir: String) -> Result<(), CmdError> {
+    let path = Path::new(&dir);
+    if dir.is_empty() || !path.is_dir() {
+        return Err(CmdError::not_found("allowAssetDir: 目录不存在"));
+    }
+    app.asset_protocol_scope()
+        .allow_directory(path, true)
+        .map_err(|e| CmdError::io(e.to_string()))
 }
 
 /// 对应 native.ts openLocalFile：系统默认应用打开本地文件，空串为成功。

@@ -204,6 +204,14 @@ export interface NativeFileAPI {
   onDropPaths?(callback: (paths: string[]) => void): void
   /** Tauri 独有：按路径读取拖入图片（扩展名白名单 + 32MB 上限），供构造 File 复用插入链；非法返回 null */
   readDroppedFile?(filePath: string): Promise<{ name: string; mime: string; base64: string } | null>
+  /**
+   * Tauri 独有：本地绝对路径 → asset 协议 URL（图片显示用）。
+   * WebView2 / WKWebView 均不允许 http(s) 页面加载 file:// 资源，
+   * 编辑器内相对路径图片必须走 asset 协议显示。
+   */
+  imageSrc?(filePath: string): string
+  /** Tauri 独有：把目录（含子目录）加入 asset 协议读取白名单（打开文档前调用） */
+  allowAssetDir?(dir: string): Promise<void>
   /** 手动触发检查更新（设置面板"检查更新"按钮） */
   checkForUpdates(): Promise<void>
   /** 用户同意后触发下载 */

@@ -13,6 +13,8 @@ vi.mock('../editor-core', () => ({
 }))
 vi.mock('../image-resolver', () => ({
   setImageBaseDir: vi.fn(),
+  // 激活标签前会 await 放行图片目录；测试无壳层，桩成立即 resolve
+  allowImageDir: vi.fn(async () => {}),
 }))
 vi.mock('../native', () => ({ native: undefined }))
 

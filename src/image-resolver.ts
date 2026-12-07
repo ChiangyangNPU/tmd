@@ -25,9 +25,52 @@ import { type EditorState, Plugin, PluginKey, type StateField } from '@milkdown/
 import type { EditorView } from '@milkdown/kit/prose/view'
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view'
 import type { Node } from '@milkdown/kit/prose/model'
-import { toFileUrl } from './fs-path'
+import { native } from './native'
+import { normalizeFsPath, toFileUrl } from './fs-path'
 
 let baseDir: string | null = null
+
+/** 已向 asset 协议放行的图片目录（幂等缓存，避免每次切标签重复 IPC） */
+const allowedAssetDirs = new Set<string>()
+
+/**
+ * 放行某目录（含子目录）供本地图片读取（Tauri asset 协议）。
+ *
+ * 文档打开 / 切换标签前 await 本函数，确保图片节点创建时目录已可读；
+ * 旧壳（Electron）或浏览器没有该通道，静默跳过（显示侧会回退 file://）。
+ * 放行失败只记日志：图片裂图比阻断文档打开可接受。
+ *
+ * @param dir - 文档所在目录绝对路径；null 表示未保存文档，无需放行
+ */
+export async function allowImageDir(dir: string | null) {
+  if (!dir || !native?.allowAssetDir || allowedAssetDirs.has(dir)) return
+  // 盘符根目录（E:）是 drive-relative 路径，Rust 侧 is_dir 判定失败；补分隔符
+  const normalized = /^[a-zA-Z]:$/.test(dir) ? `${dir}/` : dir
+  try {
+    await native.allowAssetDir(normalized)
+    allowedAssetDirs.add(dir)
+  } catch (err) {
+    console.error('[tmd] 图片目录放行失败', err)
+  }
+}
+
+/**
+ * 相对路径图片的显示地址。
+ *
+ * Tauri 壳走 asset 协议（WebView2 禁止 http 页面加载 file:// 图片）；
+ * 旧壳 / 浏览器回退 file://，保持 Electron 版既有行为。
+ *
+ * @param dir - 文档目录绝对路径
+ * @param src - 文档内保存的相对路径
+ * @returns 可直接赋给 img.src 的地址
+ */
+function imageDisplaySrc(dir: string, src: string): string {
+  if (!native?.imageSrc) return toFileUrl(dir, src)
+  // 先折叠 `..` / `.`：asset 协议拒绝含 ParentDir 的路径（防目录穿越）
+  return native.imageSrc(
+    normalizeFsPath(`${dir.replaceAll('\\', '/')}/${src.replaceAll('\\', '/')}`),
+  )
+}
 
 /** 当前挂载本插件的视图；编辑器重建间隙（先销毁旧实例）可能短暂为 null */
 let activeView: EditorView | null = null
@@ -62,7 +105,7 @@ function buildDecos(doc: Node, dir: string | null): DecorationSet {
     if (node.type.name === 'image' && isRelativeSrc(node.attrs.src)) {
       decos.push(
         Decoration.node(pos, pos + node.nodeSize, {
-          src: toFileUrl(dir, node.attrs.src as string),
+          src: imageDisplaySrc(dir, node.attrs.src as string),
         }),
       )
     }
@@ -78,7 +121,7 @@ function scanRangeForImages(doc: Node, from: number, to: number, dir: string): D
     if (node.type.name === 'image' && isRelativeSrc(node.attrs.src)) {
       decos.push(
         Decoration.node(pos, pos + node.nodeSize, {
-          src: toFileUrl(dir, node.attrs.src as string),
+          src: imageDisplaySrc(dir, node.attrs.src as string),
         }),
       )
     }

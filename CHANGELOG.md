@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### 修复
+
+- **Windows 下文档内相对路径图片全部裂图**：Tauri 页面来源为 `http://tauri.localhost`，WebView2 禁止其加载 `file://` 资源，图片只显示 alt 文本占位。现启用 Tauri asset 协议——图片地址经 `convertFileSrc` 转为 `http://asset.localhost/...`；打开 / 切换标签 / 另存为前按文档目录调用新增的 `tmd_allow_asset_dir` 动态放行（打开工作区根则递归放行整棵树），不配置 `**` 全局通配。绝对路径先折叠 `.` / `..` 再交给协议（`SafePathBuf` 拒绝目录穿越）；旧壳与浏览器无此通道时回退 `file://`，行为不变。macOS（WKWebView）同链路。
+
 ## [0.2.5-Fix-1] - 2026-12-06
 
 ### 新增

@@ -7,6 +7,7 @@
 import { native } from './native'
 import type { LineEnding, TextEncoding, TextFileMeta } from './native'
 import { replaceEditor, currentMarkdown, flushMarkdownSync } from './editor-core'
+import { allowImageDir } from './image-resolver'
 import {
   activeTab,
   activateTab,
@@ -187,6 +188,8 @@ export async function openFromData(data: {
     only.encoding = data.encoding
     only.bom = data.bom
     only.lineEnding = data.lineEnding
+    // 编辑器重建前放行文档目录（本地图片经 asset 协议加载）
+    await allowImageDir(data.path ? dirOf(data.path) || null : null)
     await replaceEditor(data.content)
     renderTabs()
     updateTitle()
@@ -278,6 +281,8 @@ async function writeDocument(tab: DocTab, markdown: string, saveAs: boolean): Pr
         if (!result) return 'cancelled'
         tab.path = result.path
         tab.name = result.name
+        // 另存到新位置后图片基准目录随之变化：先放行新目录再刷新标题/图片显示
+        await allowImageDir(dirOf(result.path) || null)
         pushRecentWithRender(result.path, result.name)
       }
     } catch (err) {
@@ -325,6 +330,8 @@ export async function openFolder() {
   if (!dir) return
   const tree = await native.readDir(dir)
   if (!tree) return
+  // 工作区根递归放行：文档引用 ../images 等根内兄弟目录图片也可显示
+  await allowImageDir(tree.path)
   pushFolder(tree.path, tree.name)
   folderChildrenCache.set(tree.path, tree.children)
   expandedFolders.add(tree.path)
