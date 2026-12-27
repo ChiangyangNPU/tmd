@@ -238,6 +238,12 @@ Rust（Tauri 2）+ TypeScript + Vite + Milkdown（ProseMirror） + Mermaid + Cod
 
 > 完整模块职责说明见 [docs/架构设计.md](docs/架构设计.md)。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date" />
+  <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date" />
+</picture>
+
 ## 许可证
 
 本软件以 [MIT License](LICENSE) 发布，Copyright (c) 2026 chiangyang。

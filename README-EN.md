@@ -234,6 +234,12 @@ Rust (Tauri 2) + TypeScript + Vite + Milkdown (ProseMirror) + Mermaid + CodeMirr
 
 > For the full module responsibilities, see [docs/架构设计.md](docs/架构设计.md) (Chinese).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date" />
+  <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ChiangyangNPU/tmd&type=Date" />
+</picture>
+
 ## License
 
 This software is released under the [MIT License](LICENSE), Copyright (c) 2026 chiangyang.
